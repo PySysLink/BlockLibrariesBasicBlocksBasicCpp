@@ -13,6 +13,7 @@
 #include <BlockTypeSupports/BasicCppSupport/IBasicCppBlockFactory.h>
 #include <iostream>
 #include <PySysLinkBase/FullySupportedSignalValue.h>
+#include <PySysLinkBase/PortsAndSignalValues/PortTypeMetadata.h>
 
 #include "Constant.h"
 #include "Adder.h"
@@ -125,35 +126,6 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                   throw std::out_of_range("Block type not found: " + blockClass);
             }
 
-            template<typename F>
-            auto DispatchType(const std::string& type, F&& f)
-            {
-                  if (type == "int")
-                        return f.template operator()<int>();
-
-                  if (type == "double")
-                        return f.template operator()<double>();
-
-                  if (type == "complex_double")
-                        return f.template operator()<std::complex<double>>();
-
-                  if (type == "bool")
-                        return f.template operator()<bool>();
-
-                  if (type == "matrix<int>")
-                        return f.template operator()<PySysLinkBase::IntMatrix>();
-
-                  if (type == "matrix<double>")
-                        return f.template operator()<PySysLinkBase::DoubleMatrix>();
-
-                  if (type == "matrix<bool>")
-                        return f.template operator()<PySysLinkBase::BoolMatrix>();
-
-                  if (type == "matrix<complex_double>")
-                        return f.template operator()<PySysLinkBase::ComplexMatrix>();
-
-                  throw std::invalid_argument("Unsupported type: " + type);
-            }
 
       public:
             std::vector<std::string> GetSupportedBlockClasses() const override
@@ -179,9 +151,9 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                                                                          std::shared_ptr<PySysLinkBase::IBlockEventsHandler> blockEventsHandler,
                                                                          std::string inputDataType, std::string outputDataType, int inputPortAmount, int outputPortAmount) override
             {
-                  return DispatchType(inputDataType, [&]<typename I>()
+                  return PySysLinkBase::DispatchType(inputDataType, [&]<typename I>()
                   {
-                        return DispatchType(outputDataType, [&]<typename O>()
+                        return PySysLinkBase::DispatchType(outputDataType, [&]<typename O>()
                         {
                               return CreateBlockTyped<I, O>(
                                     blockClass,
