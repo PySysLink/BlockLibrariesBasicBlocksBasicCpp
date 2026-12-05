@@ -13,10 +13,23 @@ commonBlocks:
     configurationValues:
       - name: DataTypeCategory
         defaultValue: FullySupportedSignalValue
-        type: options(Inherited, FullySupportedSignalValue)
+        type: enum
+        options:
+          - Inherited
+          - FullySupportedSignalValue
       - name: DataType
         defaultValue: double
-        type: enum(FullySupportedSignalValueType)
+        type: enum
+        options:
+          - int
+          - double
+          - bool
+          - complex_double
+          - string
+          - matrix<int>
+          - matrix<double>
+          - matrix<bool>
+          - matrix<complex_double>
     inputPortTypes:
       all: 
         port_category: DataTypeCategory
@@ -126,13 +139,16 @@ blockLibraries:
       - name: ContinuousStateSpaceSISO
         configurationValues:
           - name: A
-            defaultValue: "[[0.0]]"
+            defaultValue:
+              - [0.0]
             type: matrix<double>
           - name: B
-            defaultValue: "[[1.0]]"
+            defaultValue:
+              - [1.0]
             type: matrix<double>
           - name: C
-            defaultValue: "[[1.0]]"
+            defaultValue:
+              - [1.0]
             type: matrix<double>
           - name: D
             defaultValue: 0.0
@@ -158,16 +174,20 @@ blockLibraries:
       - name: ContinuousStateSpaceMIMO
         configurationValues:
           - name: A
-            defaultValue: "[[0.0]]"
+            defaultValue:
+              - [0.0]
             type: matrix<double>
           - name: B
-            defaultValue: "[[1.0]]"
+            defaultValue:
+              - [1.0]
             type: matrix<double>
           - name: C
-            defaultValue: "[[1.0]]"
+            defaultValue:
+              - [1.0]
             type: matrix<double>
           - name: D
-            defaultValue: "[[1.0]]"
+            defaultValue:
+              - [1.0]
             type: matrix<double>
           - name: InitialState
             defaultValue:
@@ -191,10 +211,23 @@ blockLibraries:
         configurationValues:
           - name: DataTypeCategory
             defaultValue: FullySupportedSignalValue
-            type: options(Inherited, FullySupportedSignalValue)
+            type: enum
+            options:
+              - Inherited
+              - FullySupportedSignalValue
           - name: DataType
             defaultValue: double
-            type: enum(FullySupportedSignalValueType)
+            type: enum
+            options:
+              - int
+              - double
+              - bool
+              - complex_double
+              - string
+              - matrix<int>
+              - matrix<double>
+              - matrix<bool>
+              - matrix<complex_double>
           - name: Rows
             defaultValue: 2
             type: int
@@ -222,10 +255,23 @@ blockLibraries:
         configurationValues:
           - name: DataTypeCategory
             defaultValue: FullySupportedSignalValue
-            type: options(Inherited, FullySupportedSignalValue)
+            type: enum
+            options:
+              - Inherited
+              - FullySupportedSignalValue
           - name: DataType
             defaultValue: double
-            type: enum(FullySupportedSignalValueType)
+            type: enum
+            options:
+              - int
+              - double
+              - bool
+              - complex_double
+              - string
+              - matrix<int>
+              - matrix<double>
+              - matrix<bool>
+              - matrix<complex_double>
           - name: Rows
             defaultValue: 2
             type: int
