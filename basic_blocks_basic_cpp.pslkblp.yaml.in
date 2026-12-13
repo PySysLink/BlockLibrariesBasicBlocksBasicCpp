@@ -31,16 +31,16 @@ commonBlocks:
           - matrix<bool>
           - matrix<complex_double>
     inputPortTypes:
-      all: 
+      all:
         port_category: DataTypeCategory
         signal_value_type: DataType
-        supported_port_types_for_inheritance: 
+        supported_port_types_for_inheritance:
           - FullySupportedSignalValueType.Any
     outputPortTypes:
       all:
         port_category: DataTypeCategory
         signal_value_type: DataType
-        supported_port_types_for_inheritance: 
+        supported_port_types_for_inheritance:
           - FullySupportedSignalValueType.Any
 blockLibraries:
   - name: BasicBlocks
@@ -56,13 +56,15 @@ blockLibraries:
             type: DataType
         inputPortNumber: 1
         outputPortNumber: 1
+
       - name: Adder
         commonBlock: TypedBlock
+        blockText: '$\sum$'
         configurationValues:
           - name: Gains
             defaultValue:
-            - 1
-            - 1
+              - 1
+              - 1
             type: DataType[]
         inputPortNumber: length(Gains)
         outputPortNumber: 1
@@ -73,12 +75,14 @@ blockLibraries:
 
       - name: Constant
         commonBlock: TypedBlock
+        blockTextExpression: 'f"{Value}"'
         configurationValues:
           - name: Value
             defaultValue: 1
             type: DataType
         inputPortNumber: 0
         outputPortNumber: 1
+
       - name: ContinuousToDiscrete
         commonBlock: TypedBlock
         configurationValues:
@@ -90,11 +94,14 @@ blockLibraries:
             type: double
         inputPortNumber: 1
         outputPortNumber: 1
+
       - name: Display
         commonBlock: TypedBlock
         inputPortNumber: 1
         outputPortNumber: 0
+
       - name: Integrator
+        blockText: '$\int \mathrm{d}t$'
         configurationValues:
           - name: InitialValue
             defaultValue: 0
@@ -104,19 +111,20 @@ blockLibraries:
             type: int
         inputPortNumber: 1
         inputPortTypes:
-          all: 
+          all:
             port_category: FullySupportedSignalValue
             signal_value_type: double
         outputPortNumber: 1
         outputPortTypes:
-          all: 
+          all:
             port_category: FullySupportedSignalValue
             signal_value_type: double
 
       - name: Gain
         commonBlock: TypedBlock
+        blockTextExpression: 'f"{Gain}"'
         configurationValues:
-          - name: Gain 
+          - name: Gain
             defaultValue: 1
             type: DataType
         inputPortNumber: 1
@@ -127,15 +135,15 @@ blockLibraries:
       - name: Saturation
         commonBlock: TypedBlock
         configurationValues:
-          - name: UpperSaturation 
+          - name: UpperSaturation
             defaultValue: 1
             type: DataType
-          - name: LowerSaturation 
+          - name: LowerSaturation
             defaultValue: 1
             type: DataType
         inputPortNumber: 1
         outputPortNumber: 1
-        
+
       - name: ContinuousStateSpaceSISO
         configurationValues:
           - name: A
@@ -200,12 +208,12 @@ blockLibraries:
         inputPortTypes:
           all:
             port_category: FullySupportedSignalValue
-            signal_value_type: matrix<double>
+            signal_value_type: double
         outputPortNumber: 1
         outputPortTypes:
           all:
             port_category: FullySupportedSignalValue
-            signal_value_type: matrix<double>
+            signal_value_type: double
 
       - name: PackMatrix
         configurationValues:
