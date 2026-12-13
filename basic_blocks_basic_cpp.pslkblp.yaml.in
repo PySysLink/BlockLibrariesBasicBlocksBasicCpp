@@ -141,6 +141,7 @@ blockLibraries:
 
       - name: Saturation
         commonBlock: TypedBlock
+        blockText: '$\sat$'
         configurationValues:
           - name: UpperSaturation
             defaultValue: 1
