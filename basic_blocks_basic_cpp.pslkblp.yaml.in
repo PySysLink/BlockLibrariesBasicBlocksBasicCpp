@@ -152,6 +152,9 @@ blockLibraries:
         inputPortNumber: 1
         outputPortNumber: 1
 
+        blockWidth: 60
+
+
       - name: ContinuousStateSpaceSISO
         configurationValues:
           - name: A
