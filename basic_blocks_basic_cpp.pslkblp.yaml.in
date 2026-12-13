@@ -70,8 +70,10 @@ blockLibraries:
         outputPortNumber: 1
         inputPortLabels:
           labels: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N']
-        renderInformation:
-          blockShape: circle
+        
+        blockShape: circle
+        blockHeight: 60
+        blockWidth: 60
 
       - name: Constant
         commonBlock: TypedBlock
@@ -82,6 +84,7 @@ blockLibraries:
             type: DataType
         inputPortNumber: 0
         outputPortNumber: 1
+        blockWidth: 80
 
       - name: ContinuousToDiscrete
         commonBlock: TypedBlock
@@ -119,6 +122,8 @@ blockLibraries:
           all:
             port_category: FullySupportedSignalValue
             signal_value_type: double
+          
+        blockWidth: 60
 
       - name: Gain
         commonBlock: TypedBlock
@@ -129,8 +134,10 @@ blockLibraries:
             type: DataType
         inputPortNumber: 1
         outputPortNumber: 1
-        renderInformation:
-          blockShape: triangle
+
+        blockShape: triangle
+
+        blockWidth: 80
 
       - name: Saturation
         commonBlock: TypedBlock
