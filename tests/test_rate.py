@@ -32,6 +32,13 @@ class Rate(SignalTestCase):
             result = simulate(blocks, [("x", "sample"), ("sample", "gain"), ("gain", "hold"), ("hold", "x")], ["sample"], stop=5.0, shuffle=shuffle)
             self.assertFollows(result["sample"], lambda t: 0.5**t)
 
+    def test_the_solver_stops_at_the_samples(self):
+        # They know their samples from their sample times, without declaring any event
+        blocks = [ramp("u"), block("sample", "ContinuousToDiscrete", ContinuousSampleTimeGroup=0, DiscreteSampleTime=0.3),
+                  ramp("d", TimeDomain="discrete", SampleTime=0.7), block("hold", "DiscreteToContinuous")]
+        u = simulate(blocks, [("u", "sample"), ("d", "hold")], ["u"], stop=2.5)["u"]
+        self.assertHasTimes(u, [0.3 * k for k in range(9)] + [0.7 * k for k in range(4)], delta=1e-12)
+
     def test_first_order_hold_needs_double(self):
         with self.assertRaises(RuntimeError):
             simulate([block("y", "DiscreteToContinuous", data_type="int", Hold="first order", DiscreteSampleTime=1.0)], [], ["y"])

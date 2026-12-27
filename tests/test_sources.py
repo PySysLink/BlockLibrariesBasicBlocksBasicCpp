@@ -3,7 +3,7 @@ import statistics
 import unittest
 
 from signals import SignalTestCase
-from simulation import EXPLICIT, block, integrator, ramp, simulate, table
+from simulation import EXPLICIT, block, constant, integrator, ramp, simulate, table
 
 
 class TableSource(SignalTestCase):
@@ -39,6 +39,14 @@ class TableSource(SignalTestCase):
     def test_repeat_in_the_last_period_of_many(self):
         result = self.simulate([0, 1], [0, 1], AfterEnd="repeat", stop=1000.0)
         self.assertAlmostEqual(result["y"][-1][1], 500, delta=1e-2)
+
+    def test_long_repetitions(self):
+        # 1e12 periods, stopped at the first time hit after the limit
+        blocks = [table("u", [0, 3e-7, 3e-7], [1, 1, 0], AfterEnd="repeat", Period=1e-6, MaximumInterval=2e-7), ramp("t"), constant("limit", 19.9e-6),
+                  block("is_over", "RelationalOperator", inputs=2, output_type="bool", Operator=">"), block("stop", "StopSimulation", outputs=0, data_type="bool")]
+        u = simulate(blocks, [("t", "is_over"), ("limit", "is_over", 1), ("is_over", "stop")], ["u"], stop=1e6)["u"]
+        self.assertEqual(sum(a != b for (_, a), (_, b) in zip(u, u[1:])), 40)  # Until the edge at 20e-6
+        self.assertLessEqual(max(b - a for (a, _), (b, _) in zip(u, u[1:])), 2e-7 + 1e-12)
 
     def test_discrete(self):
         result = simulate([ramp("u", TimeDomain="discrete", SampleTime=0.5)], [], ["u"], stop=2.0)["u"]

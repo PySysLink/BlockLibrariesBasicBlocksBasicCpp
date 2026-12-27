@@ -126,39 +126,36 @@ namespace BlockLibraries::BasicBlocksBasicCpp
             const std::vector<double> GetKnownEvents(const SampleTimePointer, double simulationStartTime, double simulationEndTime) const override
             {
                 std::vector<double> events;
-                auto addEvent = [&](double time) {
-                    if (time >= simulationStartTime && time <= simulationEndTime)
-                    {
-                        events.push_back(time);
-                    }
-                };
-
-                // The ends that go on with the same line do not need a time hit
-                const bool isLinear = interpolation == Interpolation::Linear;
-                const std::size_t first = isLinear && beforeStart == BeforeStart::Extrapolate && afterEnd != AfterEnd::Repeat ? 1 : 0;
-                const std::size_t last = times.size() - (isLinear && afterEnd == AfterEnd::Extrapolate ? 1 : 0);
-
-                std::int64_t repetition = 0;
-                if (afterEnd == AfterEnd::Repeat)
+                if (afterEnd != AfterEnd::Repeat)
                 {
-                    repetition = std::max<std::int64_t>(0, static_cast<std::int64_t>(std::floor((simulationStartTime - times.front()) / period)));
-                }
-                do
-                {
+                    // The ends that go on with the same line do not need a time hit
+                    const bool isLinear = interpolation == Interpolation::Linear;
+                    const std::size_t first = isLinear && beforeStart == BeforeStart::Extrapolate ? 1 : 0;
+                    const std::size_t last = times.size() - (isLinear && afterEnd == AfterEnd::Extrapolate ? 1 : 0);
                     for (std::size_t i = first; i < last; i++)
                     {
-                        addEvent(GetTime(repetition, i));
+                        if (times[i] >= simulationStartTime && times[i] <= simulationEndTime)
+                        {
+                            events.push_back(times[i]);
+                        }
                     }
-                    repetition += 1;
-                } while (afterEnd == AfterEnd::Repeat && GetTime(repetition, 0) <= simulationEndTime);
+                }
+                return events;
+            }
 
+            const std::vector<PySysLinkBase::PeriodicEvent> GetPeriodicKnownEvents(const SampleTimePointer, double simulationStartTime) const override
+            {
+                std::vector<PySysLinkBase::PeriodicEvent> events;
+                if (afterEnd == AfterEnd::Repeat)
+                {
+                    for (const double time : times)
+                    {
+                        events.push_back({period, time});
+                    }
+                }
                 if (maximumInterval > 0)
                 {
-                    const double start = std::max(times.front(), simulationStartTime);
-                    for (std::int64_t i = 0; start + i * maximumInterval <= simulationEndTime; i++)
-                    {
-                        addEvent(start + i * maximumInterval);
-                    }
+                    events.push_back({maximumInterval, std::max(times.front(), simulationStartTime)});
                 }
                 return events;
             }

@@ -148,14 +148,9 @@ namespace BlockLibraries::BasicBlocksBasicCpp
             }
 
             // With steps not longer than the delay, the output only depends on inputs that are already known
-            const std::vector<double> GetKnownEvents(const SampleTimePointer, double simulationStartTime, double simulationEndTime) const override
+            const std::vector<PySysLinkBase::PeriodicEvent> GetPeriodicKnownEvents(const SampleTimePointer, double simulationStartTime) const override
             {
-                std::vector<double> events;
-                for (std::int64_t i = 1; simulationStartTime + i * delay <= simulationEndTime; i++)
-                {
-                    events.push_back(simulationStartTime + i * delay);
-                }
-                return events;
+                return {{delay, simulationStartTime}};
             }
     };
 } // namespace BlockLibraries::BasicBlocksBasicCpp
