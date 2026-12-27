@@ -1,0 +1,78 @@
+# ElementFunction and MatrixFunction are not here, they are used by the blocks of toolkit_composed_blocks_plugin
+
+- name: Adder
+  commonBlock: TypedBlock
+  metadata: {category: Math}
+  blockText: '$\sum$'
+  configurationValues:
+    - name: Gains
+      defaultValue: [1, 1]
+      type: DataType[]
+  inputPortNumber: length(Gains)
+  outputPortNumber: 1
+  inputPortLabels:
+    labels: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N']
+  blockShape: circle
+  blockHeight: 60
+  blockWidth: 60
+
+- name: Gain
+  commonBlock: TypedBlock
+  metadata: {category: Math}
+  blockTextExpression: 'f"{Gain}"'
+  configurationValues:
+    - name: Gain
+      defaultValue: 1
+      type: DataType
+    - name: Multiplication
+      defaultValue: input * gain
+      type: enum
+      options: [input * gain, gain * input, element-wise]
+      visibleWhen:
+        DataType: [matrix<int>, matrix<double>, matrix<complex_double>]
+  inputPortNumber: 1
+  outputPortNumber: 1
+  blockShape: triangle
+  blockWidth: 80
+
+- name: Product
+  commonBlock: TypedBlock
+  metadata: {category: Math}
+  blockText: '$\times$'
+  configurationValues:
+    - name: Operations
+      defaultValue: '**'
+      type: string
+      description: One character for each input, * to multiply or / to divide
+    - name: Multiplication
+      defaultValue: element-wise
+      type: enum
+      options: [element-wise, matrix]
+      visibleWhen:
+        DataType: [matrix<int>, matrix<double>, matrix<complex_double>]
+  inputPortNumber: length(Operations)
+  outputPortNumber: 1
+  inputPortLabels:
+    generator: '[operation for operation in Operations]'
+  blockWidth: 60
+
+- name: MinMax
+  commonBlock: TypedBlock
+  metadata: {category: Math}
+  blockTextExpression: 'f"{Function}"'
+  configurationValues:
+    - name: Function
+      defaultValue: min
+      type: enum
+      options: [min, max]
+    - name: NumberOfInputs
+      defaultValue: 2
+      type: int
+      min: 1
+    - name: ZeroCrossingDetection
+      defaultValue: true
+      type: bool
+      description: Make the solver step exactly at the corners of the output
+  inputPortNumber: NumberOfInputs
+  outputPortNumber: 1
+  blockWidth: 80

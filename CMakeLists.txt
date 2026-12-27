@@ -58,6 +58,16 @@ install(TARGETS BlockLibrariesBasicBlocksBasicCpp
     RUNTIME DESTINATION bin
 )
 
+# The block types of each category, with the indentation that they need inside the library
+set(BLOCK_TYPES "")
+foreach(CATEGORY Sources Math Nonlinear Logic Dynamic Rate Routing Sinks)
+    set(CATEGORY_FILE ${CMAKE_SOURCE_DIR}/src/${CATEGORY}/${CATEGORY}.yaml)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CATEGORY_FILE})
+    file(READ ${CATEGORY_FILE} CATEGORY_BLOCK_TYPES)
+    string(REPLACE "\n" "\n      " CATEGORY_BLOCK_TYPES "\n${CATEGORY_BLOCK_TYPES}")
+    string(APPEND BLOCK_TYPES "${CATEGORY_BLOCK_TYPES}")
+endforeach()
+
 configure_file(
     ${CMAKE_SOURCE_DIR}/basic_blocks_basic_cpp.pslkblp.yaml.in
     ${CMAKE_BINARY_DIR}/basic_blocks_basic_cpp.${PROJECT_VERSION_UNDERSCORE}.pslkblp.yaml
@@ -68,6 +78,12 @@ install(FILES ${CMAKE_BINARY_DIR}/basic_blocks_basic_cpp.${PROJECT_VERSION_UNDER
     DESTINATION ${PLUGIN_INSTALL_DIR}
 )
 
+
+install(
+    DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/toolkit_composed_blocks_plugin/
+    DESTINATION ${PLUGIN_INSTALL_DIR}/toolkit_block_libraries/toolkit_composed_blocks_plugin
+    PATTERN "__pycache__" EXCLUDE
+)
 
 include(CMakePackageConfigHelpers)
 

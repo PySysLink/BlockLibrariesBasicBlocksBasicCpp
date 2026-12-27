@@ -1,0 +1,548 @@
+pluginName: composed_blocks_plugin
+pluginType: highLevelBlockLibrary
+blockType: high_level
+metadata:
+  pythonFilename: composed_blocks_plugin.py
+commonBlocks:
+  # Time options of the blocks that can be continuous or discrete
+  - name: TimedBlock
+    configurationValues:
+      - name: TimeDomain
+        defaultValue: continuous
+        type: enum
+        options: [continuous, discrete]
+      - name: ContinuousSampleTimeGroup
+        defaultValue: 1
+        type: int
+        visibleWhen: {TimeDomain: continuous}
+      - name: SampleTime
+        defaultValue: 0.1
+        type: double
+        visibleWhen: {TimeDomain: discrete}
+    inputPortTypes:
+      all:
+        signal_value_type: double
+    outputPortTypes:
+      all:
+        signal_value_type: double
+
+  - name: TypedBlock
+    configurationValues:
+      - name: DataTypeCategory
+        defaultValue: FullySupportedSignalValue
+        type: enum
+        options: [Inherited, FullySupportedSignalValue]
+      - name: DataType
+        defaultValue: double
+        type: enum
+        options: [double, matrix<double>]
+    inputPortTypes:
+      all:
+        port_category: DataTypeCategory
+        signal_value_type: DataType
+        supported_port_types_for_inheritance: &numbers
+          - signal_value_type: double
+          - signal_value_type: matrix<double>
+    outputPortTypes:
+      all:
+        port_category: DataTypeCategory
+        signal_value_type: DataType
+        supported_port_types_for_inheritance: *numbers
+
+blockLibraries:
+  - name: composed_blocks
+    blockTypes:
+      # Sources
+      - name: Clock
+        commonBlock: TimedBlock
+        metadata: {category: Sources}
+        inputPortNumber: 0
+        outputPortNumber: 1
+        blockWidth: 80
+
+      - name: Step
+        commonBlock: TimedBlock
+        metadata: {category: Sources}
+        configurationValues:
+          - name: StepTime
+            defaultValue: 1
+            type: double
+          - name: InitialValue
+            defaultValue: 0
+            type: double
+          - name: FinalValue
+            defaultValue: 1
+            type: double
+        inputPortNumber: 0
+        outputPortNumber: 1
+        blockWidth: 80
+
+      - name: Ramp
+        commonBlock: TimedBlock
+        metadata: {category: Sources}
+        configurationValues:
+          - name: StartTime
+            defaultValue: 0
+            type: double
+          - name: InitialValue
+            defaultValue: 0
+            type: double
+          - name: Slope
+            defaultValue: 1
+            type: double
+        inputPortNumber: 0
+        outputPortNumber: 1
+        blockWidth: 80
+
+      - name: SignalGenerator
+        commonBlock: TimedBlock
+        metadata: {category: Sources}
+        blockTextExpression: 'f"{Waveform}"'
+        configurationValues:
+          - name: Waveform
+            defaultValue: sine
+            type: enum
+            options: [sine, square, triangle, sawtooth]
+          - name: Amplitude
+            defaultValue: 1
+            type: double
+          - name: Offset
+            defaultValue: 0
+            type: double
+          - name: Frequency
+            defaultValue: 1
+            type: double
+            unit: Hz
+          - name: Phase
+            defaultValue: 0
+            type: double
+            unit: rad
+          - name: DutyCycle
+            defaultValue: 0.5
+            type: double
+            description: Part of the period with the high value
+            visibleWhen: {Waveform: square}
+        inputPortNumber: 0
+        outputPortNumber: 1
+        blockWidth: 100
+
+      - name: FromFile
+        commonBlock: TimedBlock
+        metadata: {category: Sources}
+        blockTextExpression: 'f"File {File}"'
+        configurationValues:
+          - name: File
+            defaultValue: ''
+            type: file
+            description: Text file with columns of numbers, such as a CSV. It is read when the system is compiled
+            filters:
+              Text files: [csv, txt, dat, tsv]
+              All files: ['*']
+          - name: TimeColumn
+            defaultValue: 0
+            type: int
+            description: Number of the column with the times, from 0
+            min: 0
+          - name: ValueColumn
+            defaultValue: 1
+            type: int
+            description: Number of the column with the values, from 0
+            min: 0
+          - name: Interpolation
+            defaultValue: linear
+            type: enum
+            options: [linear, hold]
+          - name: AfterEnd
+            defaultValue: hold
+            type: enum
+            options: [hold, extrapolate, repeat]
+        inputPortNumber: 0
+        outputPortNumber: 1
+
+      # Math
+      - name: MathFunction
+        commonBlock: TypedBlock
+        metadata: {category: Math}
+        blockTextExpression: 'f"{Function}"'
+        configurationValues:
+          - name: DataType
+            defaultValue: double
+            type: enum
+            options: &all_numbers_options [int, double, complex_double, matrix<int>, matrix<double>, matrix<complex_double>]
+          - name: Function
+            defaultValue: exp
+            type: enum
+            description: Applied to each element of a matrix. There are only abs, sign, square, mod and rem for int, and not all of them for complex_double
+            options: [abs, sign, square, sqrt, reciprocal, exp, log, log10, log2, pow, hypot, mod, rem, conj]
+        inputPortNumber: 2 if Function in ["pow", "hypot", "mod", "rem"] else 1
+        outputPortNumber: 1
+        inputPortTypes:
+          all: &all_numbers
+            port_category: DataTypeCategory
+            signal_value_type: DataType
+            supported_port_types_for_inheritance:
+              - signal_value_type: int
+              - signal_value_type: double
+              - signal_value_type: complex_double
+              - signal_value_type: matrix<int>
+              - signal_value_type: matrix<double>
+              - signal_value_type: matrix<complex_double>
+        outputPortTypes:
+          all: *all_numbers
+        blockWidth: 80
+
+      - name: Trigonometry
+        commonBlock: TypedBlock
+        metadata: {category: Math}
+        blockTextExpression: 'f"{Function}"'
+        configurationValues:
+          - name: DataType
+            defaultValue: double
+            type: enum
+            options: [double, complex_double, matrix<double>, matrix<complex_double>]
+          - name: Function
+            defaultValue: sin
+            type: enum
+            description: The angles are in radians
+            options: [sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, acosh, atanh]
+        inputPortNumber: 2 if Function == "atan2" else 1
+        outputPortNumber: 1
+        inputPortTypes:
+          all: *all_numbers
+        outputPortTypes:
+          all: *all_numbers
+        inputPortLabels:
+          generator: '["y", "x"] if Function == "atan2" else [""]'
+        blockWidth: 80
+
+      - name: Rounding
+        commonBlock: TypedBlock
+        metadata: {category: Math}
+        blockTextExpression: 'f"{Function}"'
+        configurationValues:
+          - name: Function
+            defaultValue: round
+            type: enum
+            description: fix rounds towards zero
+            options: [round, floor, ceil, fix]
+        inputPortNumber: 1
+        outputPortNumber: 1
+        blockWidth: 80
+
+      - name: Transpose
+        metadata: {category: Math}
+        blockText: '$u^T$'
+        configurationValues:
+          - name: DataType
+            defaultValue: matrix<double>
+            type: enum
+            options: &matrices_options [matrix<int>, matrix<double>, matrix<complex_double>]
+          - name: Conjugate
+            defaultValue: false
+            type: bool
+            visibleWhen: {DataType: matrix<complex_double>}
+        inputPortNumber: 1
+        outputPortNumber: 1
+        inputPortTypes:
+          all: {signal_value_type: DataType}
+        outputPortTypes:
+          all: {signal_value_type: DataType}
+        blockWidth: 60
+
+      - name: MatrixInverse
+        metadata: {category: Math}
+        blockText: '$u^{-1}$'
+        configurationValues:
+          - name: DataType
+            defaultValue: matrix<double>
+            type: enum
+            options: [matrix<double>, matrix<complex_double>]
+          - name: PseudoInverse
+            defaultValue: false
+            type: bool
+            description: For matrices that are singular or not square
+        inputPortNumber: 1
+        outputPortNumber: 1
+        inputPortTypes:
+          all: {signal_value_type: DataType}
+        outputPortTypes:
+          all: {signal_value_type: DataType}
+        blockWidth: 60
+
+      - name: Reduce
+        metadata: {category: Math}
+        blockTextExpression: 'f"{Function}"'
+        configurationValues:
+          - name: DataType
+            defaultValue: matrix<double>
+            type: enum
+            options: *matrices_options
+          - name: Function
+            defaultValue: sum
+            type: enum
+            description: Only sum, product, min, max and trace for matrix<int>, and no min and max for matrix<complex_double>
+            options: [sum, product, mean, min, max, norm, trace, determinant]
+          - name: Dimension
+            defaultValue: all
+            type: enum
+            description: One value for the whole matrix, or one for each column or row
+            options: [all, columns, rows]
+            visibleWhen:
+              Function: [sum, product, mean, min, max]
+        inputPortNumber: 1
+        outputPortNumber: 1
+        inputPortTypes:
+          all: {signal_value_type: DataType}
+        outputPortTypes:
+          all:
+            inheritance_group: 1 # It does not have the type of the input
+            signal_value_type_expression: >-
+              DataType if Dimension != "all" and Function in ["sum", "product", "mean", "min", "max"]
+              else "int" if DataType == "matrix<int>" else "double" if DataType == "matrix<double>" else "complex_double"
+        blockWidth: 80
+
+      # Nonlinear
+      - name: DeadZone
+        commonBlock: TypedBlock
+        metadata: {category: Nonlinear}
+        configurationValues:
+          - name: Start
+            defaultValue: -0.5
+            type: DataType
+          - name: End
+            defaultValue: 0.5
+            type: DataType
+        inputPortNumber: 1
+        outputPortNumber: 1
+
+      - name: Quantizer
+        commonBlock: TypedBlock
+        metadata: {category: Nonlinear}
+        configurationValues:
+          - name: Interval
+            defaultValue: 0.5
+            type: double
+        inputPortNumber: 1
+        outputPortNumber: 1
+
+      - name: RateLimiter
+        commonBlock: TimedBlock
+        metadata: {category: Nonlinear}
+        configurationValues:
+          - name: RisingLimit
+            defaultValue: 1
+            type: double
+          - name: FallingLimit
+            defaultValue: -1
+            type: double
+          - name: InitialValue
+            defaultValue: 0
+            type: double
+          - name: TimeConstant
+            defaultValue: 0.01
+            type: double
+            description: The output follows the input with this delay when its rate is not limited
+            unit: s
+            visibleWhen: {TimeDomain: continuous}
+        inputPortNumber: 1
+        outputPortNumber: 1
+
+      # Logic
+      - name: CompareToConstant
+        metadata: {category: Logic}
+        blockTextExpression: 'f"{Operator} {Constant}"'
+        configurationValues:
+          - name: DataType
+            defaultValue: double
+            type: enum
+            options: [int, double, bool, matrix<int>, matrix<double>, matrix<bool>]
+          - name: Operator
+            defaultValue: '>='
+            type: enum
+            options: ['<', '<=', '>', '>=', '==', '!=']
+          - name: Constant
+            defaultValue: 0
+            type: DataType
+          - name: ZeroCrossingDetection
+            defaultValue: true
+            type: bool
+            description: Make the solver step exactly when the result changes
+        inputPortNumber: 1
+        outputPortNumber: 1
+        inputPortTypes:
+          all: {signal_value_type: DataType}
+        outputPortTypes:
+          all:
+            inheritance_group: 1 # It does not have the type of the input
+            signal_value_type_expression: '"matrix<bool>" if "matrix" in DataType else "bool"'
+        blockWidth: 80
+
+      - name: EdgeDetector
+        metadata: {category: Logic}
+        blockTextExpression: 'f"{Edge} edge"'
+        configurationValues:
+          - name: Edge
+            defaultValue: rising
+            type: enum
+            options: [rising, falling, either]
+          - name: InitialValue
+            defaultValue: false
+            type: bool
+            description: Value of the input before the first sample
+          - name: SampleTime
+            defaultValue: -1
+            type: double
+        inputPortNumber: 1
+        outputPortNumber: 1
+        inputPortTypes:
+          all: {signal_value_type: bool}
+        outputPortTypes:
+          all: {signal_value_type: bool}
+        blockWidth: 100
+
+      # Dynamic
+      - name: TransferFunction
+        commonBlock: TimedBlock
+        metadata: {category: Dynamic}
+        blockTextExpression: '"$H(s)$" if TimeDomain == "continuous" else "$H(z)$"'
+        configurationValues:
+          - name: Form
+            defaultValue: coefficients
+            type: enum
+            options: [coefficients, zeros and poles]
+          - name: Numerator
+            defaultValue: [1]
+            type: double[]
+            description: Coefficients, the one of the highest power first
+            visibleWhen: {Form: coefficients}
+          - name: Denominator
+            defaultValue: [1, 1]
+            type: double[]
+            description: Coefficients, the one of the highest power first
+            visibleWhen: {Form: coefficients}
+          - name: Zeros
+            defaultValue: []
+            type: string[]
+            description: Complex ones like -1+2j, in conjugate pairs
+            visibleWhen: {Form: zeros and poles}
+          - name: Poles
+            defaultValue: ['-1']
+            type: string[]
+            description: Complex ones like -1+2j, in conjugate pairs
+            visibleWhen: {Form: zeros and poles}
+          - name: Gain
+            defaultValue: 1
+            type: double
+            visibleWhen: {Form: zeros and poles}
+        inputPortNumber: 1
+        outputPortNumber: 1
+        blockWidth: 100
+
+      - name: Derivative
+        commonBlock: TimedBlock
+        metadata: {category: Dynamic}
+        blockText: '$\frac{\mathrm{d}u}{\mathrm{d}t}$'
+        configurationValues:
+          - name: FilterTimeConstant
+            defaultValue: 0.01
+            type: double
+            unit: s
+            visibleWhen: {TimeDomain: continuous}
+          - name: InitialInput
+            defaultValue: 0
+            type: double
+            description: Value of the input before the start
+        inputPortNumber: 1
+        outputPortNumber: 1
+        blockWidth: 60
+
+      - name: DiscreteIntegrator
+        metadata: {category: Dynamic}
+        blockTextExpression: '"$\\frac{T}{z-1}$" if Method == "forward Euler" else "$\\frac{Tz}{z-1}$" if Method == "backward Euler" else "$\\frac{T(z+1)}{2(z-1)}$"'
+        configurationValues:
+          - name: Method
+            defaultValue: forward Euler
+            type: enum
+            options: [forward Euler, backward Euler, trapezoidal]
+          - name: InitialValue
+            defaultValue: 0
+            type: double
+          - name: SampleTime
+            defaultValue: 0.1
+            type: double
+          - name: LimitOutput
+            defaultValue: false
+            type: bool
+          - name: UpperLimit
+            defaultValue: 1
+            type: double
+            visibleWhen: {LimitOutput: true}
+          - name: LowerLimit
+            defaultValue: -1
+            type: double
+            visibleWhen: {LimitOutput: true}
+        inputPortNumber: 1
+        outputPortNumber: 1
+        inputPortTypes:
+          all: {signal_value_type: double}
+        outputPortTypes:
+          all: {signal_value_type: double}
+        blockWidth: 100
+
+      - name: PID
+        commonBlock: TimedBlock
+        metadata: {category: Dynamic}
+        configurationValues:
+          - name: Inputs
+            defaultValue: error
+            type: enum
+            options: [error, setpoint and measurement]
+          - name: Kp
+            defaultValue: 1
+            type: double
+          - name: Ki
+            defaultValue: 1
+            type: double
+          - name: Kd
+            defaultValue: 0
+            type: double
+          - name: FilterCoefficient
+            defaultValue: 100
+            type: double
+            description: N in the derivative term, Kd N s / (s + N)
+          - name: ProportionalSetpointWeight
+            defaultValue: 1
+            type: double
+            visibleWhen: {Inputs: setpoint and measurement}
+          - name: DerivativeSetpointWeight
+            defaultValue: 0
+            type: double
+            visibleWhen: {Inputs: setpoint and measurement}
+          - name: InitialIntegral
+            defaultValue: 0
+            type: double
+          - name: LimitOutput
+            defaultValue: false
+            type: bool
+          - name: UpperLimit
+            defaultValue: 1
+            type: double
+            visibleWhen: {LimitOutput: true}
+          - name: LowerLimit
+            defaultValue: -1
+            type: double
+            visibleWhen: {LimitOutput: true}
+          - name: AntiWindup
+            defaultValue: back calculation
+            type: enum
+            description: What to do with the integral when the output is limited
+            options: [none, back calculation, limit integral]
+            visibleWhen: {LimitOutput: true}
+          - name: BackCalculationGain
+            defaultValue: 1
+            type: double
+            visibleWhen: {LimitOutput: true, AntiWindup: back calculation}
+        inputPortNumber: 1 if Inputs == "error" else 2
+        outputPortNumber: 1
+        inputPortLabels:
+          generator: '["error"] if Inputs == "error" else ["setpoint", "measurement"]'

@@ -2,173 +2,43 @@
 #define SRC_BASIC_CPP_FACTORY
 
 #include <memory>
-#include <functional>
-#include <complex>
-#include <map>
 #include <string>
 #include <vector>
-#include <stdexcept>
-#include <PySysLinkBase/ISimulationBlock.h>
-#include <PySysLinkBase/ConfigurationValue.h>
 #include <BlockTypeSupports/BasicCppSupport/IBasicCppBlockFactory.h>
-#include <iostream>
-#include <PySysLinkBase/FullySupportedSignalValue.h>
-#include <PySysLinkBase/PortsAndSignalValues/PortTypeMetadata.h>
-
-#include "Constant.h"
-#include "Adder.h"
-#include "Display.h"
-#include "Accumulator.h"
-#include "ContinuousToDiscrete.h"
-#include "Gain.h"
-#include "Saturation.h"
-#include "Integrator.h" 
-#include "ContinuousStateSpaceSISO.h"
-#include "ContinuousStateSpaceMIMO.h"
-#include "PackMatrix.h"
-#include "UnpackMatrix.h"
+#include "Common/Categories.h"
 
 namespace BlockLibraries::BasicBlocksBasicCpp
 {
-      class BasicCppFactory : public BlockTypeSupports::BasicCppSupport::IBasicCppBlockFactory {
-      protected:
+    class BasicCppFactory : public BlockTypeSupports::BasicCppSupport::IBasicCppBlockFactory
+    {
+        private:
+            BlockRegistry registry;
 
-            using ConfigMap = std::map<std::string, PySysLinkBase::ConfigurationValue>;
-
-           
-
-            template <typename I, typename O>
-            std::unique_ptr<PySysLinkBase::ISimulationBlock> CreateBlockTyped(const std::string& blockClass, const ConfigMap& cfg, std::shared_ptr<PySysLinkBase::IBlockEventsHandler> handler, int inputPortAmount, int outputPortAmount)
+        public:
+            BasicCppFactory()
             {
-                  if (blockClass == "BasicBlocks/Constant")
-                        return std::make_unique<Constant<I>>(cfg, handler, inputPortAmount, outputPortAmount);
-
-                  if (blockClass == "BasicBlocks/Adder")
-                        if constexpr (!std::is_same_v<I, std::string>) {
-                              return std::make_unique<Adder<I>>(cfg, handler, inputPortAmount, outputPortAmount);
-                        } else {
-                              throw std::invalid_argument("Adder does not support string.");
-                        }
-
-                  if (blockClass == "BasicBlocks/Display")
-                        return std::make_unique<Display<I>>(cfg, handler, inputPortAmount, outputPortAmount);
-
-                  if (blockClass == "BasicBlocks/Accumulator")
-                        if constexpr (std::is_arithmetic_v<I> || std::is_same_v<I, std::complex<double>>) {
-                              return std::make_unique<Accumulator<I>>(cfg, handler, inputPortAmount, outputPortAmount);
-                        }
-                        else {
-                              throw std::invalid_argument("Accumulator does not support matrixes.");
-                        }
-
-                  if (blockClass == "BasicBlocks/ContinuousToDiscrete")
-                        return std::make_unique<ContinuousToDiscrete<I>>(cfg, handler, inputPortAmount, outputPortAmount);
-
-                  if (blockClass == "BasicBlocks/Gain")
-                        if constexpr (!(std::is_same_v<I, bool> || std::is_same_v<I, PySysLinkBase::BoolMatrix> || std::is_same_v<I, std::string>)) {
-                              return std::make_unique<Gain<I>>(cfg, handler, inputPortAmount, outputPortAmount);
-                        } else {
-                              throw std::invalid_argument("Gain does not support bool or string.");
-                        }
-                  if (blockClass == "BasicBlocks/Saturation")
-                  {
-                        if constexpr (
-                              std::is_same_v<I, int> ||
-                              std::is_same_v<I, double> ||
-                              std::is_same_v<I, PySysLinkBase::IntMatrix> ||
-                              std::is_same_v<I, PySysLinkBase::DoubleMatrix>)
-                        {
-                              return std::make_unique<Saturation<I>>(
-                                    cfg,
-                                    handler,
-                                    inputPortAmount,
-                                    outputPortAmount);
-                        }
-                        else
-                        {
-                              throw std::invalid_argument(
-                                    "Saturation only supports int, double, matrix<int> and matrix<double>.");
-                        }
-                  }
-
-                  if (blockClass == "BasicBlocks/Integrator")
-                  {
-                        if constexpr (!std::is_same_v<I, double>)
-                        {
-                              throw std::invalid_argument("Integrator only supports double.");
-                        }
-
-                        return std::make_unique<Integrator<double>>(cfg, handler, inputPortAmount, outputPortAmount);
-                  }
-                  if (blockClass == "BasicBlocks/ContinuousStateSpaceSISO")
-                  {
-                        if constexpr (!std::is_same_v<I, double>)
-                        {
-                              throw std::invalid_argument("ContinuousStateSpaceSISO only supports double.");
-                        }
-
-                        return std::make_unique<ContinuousStateSpaceSISO>(cfg, handler, inputPortAmount, outputPortAmount);
-                  }
-                  if (blockClass == "BasicBlocks/ContinuousStateSpaceMIMO")
-                  {
-                        if constexpr (!std::is_same_v<I, Eigen::MatrixXd>)
-                        {
-                              throw std::invalid_argument("ContinuousStateSpaceMIMO only supports matrix<double>.");
-                        }
-
-                        return std::make_unique<ContinuousStateSpaceMIMO>(cfg, handler, inputPortAmount, outputPortAmount);
-                  }
-                  if (blockClass == "BasicBlocks/PackMatrix")
-                  {
-                        return std::make_unique<PackMatrix<I>>(cfg, handler, inputPortAmount, outputPortAmount);
-                  }
-                  if (blockClass == "BasicBlocks/UnpackMatrix")
-                  {
-                        return std::make_unique<UnpackMatrix<O>>(cfg, handler, inputPortAmount, outputPortAmount);
-                  }
-
-                  throw std::out_of_range("Block type not found: " + blockClass);
+                RegisterSources(registry);
+                RegisterMath(registry);
+                RegisterNonlinear(registry);
+                RegisterLogic(registry);
+                RegisterDynamic(registry);
+                RegisterRate(registry);
+                RegisterRouting(registry);
+                RegisterSinks(registry);
             }
 
-
-      public:
             std::vector<std::string> GetSupportedBlockClasses() const override
             {
-                  return {
-                        "BasicBlocks/Constant",
-                        "BasicBlocks/Adder",
-                        "BasicBlocks/Display",
-                        "BasicBlocks/Accumulator",
-                        "BasicBlocks/ContinuousToDiscrete",
-                        "BasicBlocks/Gain",
-                        "BasicBlocks/Saturation",
-                        "BasicBlocks/Integrator",
-                        "BasicBlocks/ContinuousStateSpaceSISO",
-                        "BasicBlocks/ContinuousStateSpaceMIMO",
-                        "BasicBlocks/PackMatrix",
-                        "BasicBlocks/UnpackMatrix"
-                  };
+                return registry.GetBlockClasses();
             }
 
-            
             std::unique_ptr<PySysLinkBase::ISimulationBlock> CreateBlock(std::string blockClass, std::map<std::string, PySysLinkBase::ConfigurationValue> blockConfiguration, 
                                                                          std::shared_ptr<PySysLinkBase::IBlockEventsHandler> blockEventsHandler,
                                                                          std::string inputDataType, std::string outputDataType, int inputPortAmount, int outputPortAmount) override
             {
-                  return PySysLinkBase::DispatchType(inputDataType, [&]<typename I>()
-                  {
-                        return PySysLinkBase::DispatchType(outputDataType, [&]<typename O>()
-                        {
-                              return CreateBlockTyped<I, O>(
-                                    blockClass,
-                                    blockConfiguration,
-                                    blockEventsHandler,
-                                    inputPortAmount,
-                                    outputPortAmount);
-                        });
-                  }); 
+                return registry.Create(blockClass, inputDataType, outputDataType, blockConfiguration, blockEventsHandler, inputPortAmount, outputPortAmount);
             }
-      };
+    };
 } // namespace BlockLibraries::BasicBlocksBasicCpp
 
 #endif /* SRC_BASIC_CPP_FACTORY */

@@ -1,0 +1,27 @@
+- name: Display
+  commonBlock: TypedBlock
+  metadata: {category: Sinks}
+  inputPortNumber: 1
+  outputPortNumber: 0
+
+- name: StopSimulation
+  metadata: {category: Sinks}
+  blockText: Stop
+  configurationValues:
+    - name: StopWhen
+      defaultValue: true
+      type: bool
+      description: Value of the input that stops the simulation
+    - name: Action
+      defaultValue: stop
+      type: enum
+      options: [stop, error]
+    - name: Message
+      defaultValue: ''
+      type: string
+  inputPortNumber: 1
+  outputPortNumber: 0
+  inputPortTypes:
+    all:
+      signal_value_type: bool
+  blockWidth: 80

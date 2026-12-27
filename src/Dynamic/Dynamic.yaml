@@ -1,0 +1,148 @@
+- name: Integrator
+  metadata: {category: Dynamic}
+  blockText: '$\int \mathrm{d}t$'
+  configurationValues:
+    - name: DataType
+      defaultValue: double
+      type: enum
+      options: [double, matrix<double>]
+    - name: InitialValue
+      defaultValue: 0
+      type: DataType
+      description: With matrix<double>, it must have the size of the input
+    - name: LimitOutput
+      defaultValue: false
+      type: bool
+    - name: UpperLimit
+      defaultValue: 1
+      type: double
+      visibleWhen: {LimitOutput: true}
+    - name: LowerLimit
+      defaultValue: -1
+      type: double
+      visibleWhen: {LimitOutput: true}
+    - name: ContinuousSampleTimeGroup
+      defaultValue: 1
+      type: int
+    - name: ZeroCrossingDetection
+      defaultValue: true
+      type: bool
+      description: Make the solver step exactly when the integrator value crosses zero, or reaches or leaves its limits
+  inputPortNumber: 1
+  inputPortTypes:
+    all:
+      signal_value_type: DataType
+  outputPortNumber: 1
+  outputPortTypes:
+    all:
+      signal_value_type: DataType
+  blockWidth: 60
+
+- name: StateSpace
+  metadata: {category: Dynamic}
+  blockTextExpression: '"$\\dot{x} = Ax + Bu$" if TimeDomain == "continuous" else "$x_{k+1} = Ax_k + Bu_k$"'
+  configurationValues:
+    - name: DataType
+      defaultValue: double
+      type: enum
+      description: With matrix<double>, the input and output are columns with several signals
+      options: [double, matrix<double>]
+    - name: A
+      defaultValue: [[0.0]]
+      type: matrix<double>
+    - name: B
+      defaultValue: [[1.0]]
+      type: matrix<double>
+    - name: C
+      defaultValue: [[1.0]]
+      type: matrix<double>
+    - name: D
+      defaultValue: [[0.0]]
+      type: matrix<double>
+    - name: InitialState
+      defaultValue: []
+      type: double[]
+      description: Empty for zeros
+    - name: TimeDomain
+      defaultValue: continuous
+      type: enum
+      options: [continuous, discrete]
+    - name: ContinuousSampleTimeGroup
+      defaultValue: 1
+      type: int
+      visibleWhen: {TimeDomain: continuous}
+    - name: SampleTime
+      defaultValue: -1
+      type: double
+      visibleWhen: {TimeDomain: discrete}
+  inputPortNumber: 1
+  inputPortTypes:
+    all:
+      signal_value_type: DataType
+  outputPortNumber: 1
+  outputPortTypes:
+    all:
+      signal_value_type: DataType
+  blockWidth: 160
+
+- name: TransportDelay
+  metadata: {category: Dynamic}
+  blockTextExpression: 'f"Delay {Delay} s"'
+  configurationValues:
+    - name: DataType
+      defaultValue: double
+      type: enum
+      options: [double, matrix<double>]
+    - name: Delay
+      defaultValue: 1
+      type: double
+    - name: InitialValue
+      defaultValue: 0
+      type: DataType
+    - name: ContinuousSampleTimeGroup
+      defaultValue: 1
+      type: int
+    - name: ZeroCrossingDetection
+      defaultValue: true
+      type: bool
+      description: Make the solver step exactly at the jumps of the output
+  inputPortNumber: 1
+  inputPortTypes:
+    all:
+      signal_value_type: DataType
+  outputPortNumber: 1
+  outputPortTypes:
+    all:
+      signal_value_type: DataType
+
+- name: Delay
+  commonBlock: TypedBlock
+  metadata: {category: Dynamic}
+  blockTextExpression: 'f"$z^{{-{Samples}}}$"'
+  configurationValues:
+    - name: Samples
+      defaultValue: 1
+      type: int
+      min: 1
+    - name: InitialValue
+      defaultValue: 0
+      type: DataType
+    - name: SampleTime
+      defaultValue: -1
+      type: double
+  inputPortNumber: 1
+  outputPortNumber: 1
+  blockWidth: 80
+
+- name: Accumulator
+  commonBlock: TypedBlock
+  metadata: {category: Dynamic}
+  configurationValues:
+    - name: InitialValue
+      defaultValue: 0
+      type: DataType
+    - name: SampleTime
+      defaultValue: -1
+      type: double
+  inputPortNumber: 1
+  outputPortNumber: 1

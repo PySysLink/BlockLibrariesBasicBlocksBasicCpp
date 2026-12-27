@@ -1,0 +1,99 @@
+- name: Saturation
+  commonBlock: TypedBlock
+  metadata: {category: Nonlinear}
+  blockText: '$\sat$'
+  configurationValues:
+    - name: UpperSaturation
+      defaultValue: 1
+      type: DataType
+    - name: LowerSaturation
+      defaultValue: -1
+      type: DataType
+    - name: ZeroCrossingDetection
+      defaultValue: true
+      type: bool
+      description: Make the solver step exactly at the corners of the output
+  inputPortNumber: 1
+  outputPortNumber: 1
+  blockWidth: 60
+
+- name: Relay
+  commonBlock: TypedBlock
+  metadata: {category: Nonlinear}
+  configurationValues:
+    - name: OnThreshold
+      defaultValue: 0.5
+      type: double
+      description: Turns on when the input reaches this value
+    - name: OffThreshold
+      defaultValue: -0.5
+      type: double
+      description: Turns off when the input goes below this value
+    - name: OnValue
+      defaultValue: 1
+      type: double
+    - name: OffValue
+      defaultValue: 0
+      type: double
+    - name: InitiallyOn
+      defaultValue: false
+      type: bool
+      description: State at the start when the input is between the thresholds
+    - name: ZeroCrossingDetection
+      defaultValue: true
+      type: bool
+      description: Make the solver step exactly at the jumps of the output
+  inputPortNumber: 1
+  outputPortNumber: 1
+  blockWidth: 80
+
+- name: LookupTable
+  commonBlock: TypedBlock
+  metadata: {category: Nonlinear}
+  blockTextExpression: 'f"Table {Dimensions}D"'
+  configurationValues:
+    - name: Dimensions
+      defaultValue: 1
+      type: int
+      min: 1
+      max: 2
+    - name: Breakpoints
+      defaultValue: [0, 1]
+      type: double[]
+      visibleWhen: {Dimensions: 1}
+    - name: Values
+      defaultValue: [0, 1]
+      type: double[]
+      visibleWhen: {Dimensions: 1}
+    - name: RowBreakpoints
+      defaultValue: [0, 1]
+      type: double[]
+      description: Values of the first input for each row of the table
+      visibleWhen: {Dimensions: 2}
+    - name: ColumnBreakpoints
+      defaultValue: [0, 1]
+      type: double[]
+      description: Values of the second input for each column of the table
+      visibleWhen: {Dimensions: 2}
+    - name: Table
+      defaultValue: [[0, 1], [1, 2]]
+      type: matrix<double>
+      visibleWhen: {Dimensions: 2}
+    - name: Interpolation
+      defaultValue: linear
+      type: enum
+      options: [linear, nearest, previous]
+    - name: Extrapolation
+      defaultValue: clamp
+      type: enum
+      description: What to do when the input is out of the table
+      options: [clamp, linear, error]
+    - name: ZeroCrossingDetection
+      defaultValue: true
+      type: bool
+      description: Make the solver step exactly at the corners and jumps of the output
+  inputPortNumber: Dimensions
+  outputPortNumber: 1
+  inputPortLabels:
+    generator: '["row", "column"] if Dimensions == 2 else [""]'
+  blockWidth: 100

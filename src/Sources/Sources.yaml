@@ -1,0 +1,99 @@
+- name: Constant
+  commonBlock: TypedBlock
+  metadata: {category: Sources}
+  blockTextExpression: 'f"{Value}"'
+  configurationValues:
+    - name: Value
+      defaultValue: 1
+      type: DataType
+  inputPortNumber: 0
+  outputPortNumber: 1
+  blockWidth: 80
+
+- name: TableSource
+  metadata: {category: Sources}
+  configurationValues:
+    - name: Times
+      defaultValue: [0, 1]
+      type: double[]
+      description: In ascending order. Two equal times make a jump
+    - name: Values
+      defaultValue: [0, 1]
+      type: double[]
+    - name: Interpolation
+      defaultValue: linear
+      type: enum
+      options: [linear, hold]
+    - name: BeforeStart
+      defaultValue: hold
+      type: enum
+      description: The signal before the first of the Times
+      options: [hold, extrapolate]
+    - name: AfterEnd
+      defaultValue: hold
+      type: enum
+      description: The signal after the last of the Times
+      options: [hold, extrapolate, repeat]
+    - name: Period
+      defaultValue: 0
+      type: double
+      description: 0 is the time between the first and last Times
+      visibleWhen: {AfterEnd: repeat}
+    - name: MaximumInterval
+      defaultValue: 0
+      type: double
+      description: Longest time between two steps of the solver, or 0 for no limit
+      visibleWhen: {TimeDomain: continuous}
+    - name: TimeDomain
+      defaultValue: continuous
+      type: enum
+      options: [continuous, discrete, inherited]
+    - name: ContinuousSampleTimeGroup
+      defaultValue: 1
+      type: int
+      visibleWhen: {TimeDomain: continuous}
+    - name: SampleTime
+      defaultValue: -1
+      type: double
+      visibleWhen: {TimeDomain: discrete}
+  inputPortNumber: 0
+  outputPortNumber: 1
+  outputPortTypes:
+    all:
+      signal_value_type: double
+
+- name: RandomNumber
+  metadata: {category: Sources}
+  configurationValues:
+    - name: Distribution
+      defaultValue: uniform
+      type: enum
+      options: [uniform, normal]
+    - name: Minimum
+      defaultValue: 0
+      type: double
+      visibleWhen: {Distribution: uniform}
+    - name: Maximum
+      defaultValue: 1
+      type: double
+      visibleWhen: {Distribution: uniform}
+    - name: Mean
+      defaultValue: 0
+      type: double
+      visibleWhen: {Distribution: normal}
+    - name: StandardDeviation
+      defaultValue: 1
+      type: double
+      visibleWhen: {Distribution: normal}
+    - name: Seed
+      defaultValue: 0
+      type: int
+      description: The same seed always gives the same numbers
+    - name: SampleTime
+      defaultValue: 0.1
+      type: double
+  inputPortNumber: 0
+  outputPortNumber: 1
+  outputPortTypes:
+    all:
+      signal_value_type: double

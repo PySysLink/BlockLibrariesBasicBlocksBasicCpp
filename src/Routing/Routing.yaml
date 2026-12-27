@@ -1,0 +1,206 @@
+- name: Switch
+  commonBlock: TypedBlock
+  metadata: {category: Routing}
+  configurationValues:
+    - name: Mode
+      defaultValue: condition
+      type: enum
+      description: Select with a condition on the control, or use the control as the number of the input, from 0
+      options: [condition, index]
+    - name: NumberOfInputs
+      defaultValue: 2
+      type: int
+      min: 1
+      visibleWhen: {Mode: index}
+    - name: Operator
+      defaultValue: '>='
+      type: enum
+      description: Comparison of the control with the threshold. It is not used with a bool control
+      options: ['<', '<=', '>', '>=', '==', '!=']
+      visibleWhen: {Mode: condition}
+    - name: Threshold
+      defaultValue: 0
+      type: double
+      visibleWhen: {Mode: condition}
+    - name: ZeroCrossingDetection
+      defaultValue: true
+      type: bool
+      description: Make the solver step exactly when the selected input changes
+      visibleWhen: {Mode: condition}
+  inputPortNumber: 3 if Mode == "condition" else NumberOfInputs + 1
+  outputPortNumber: 1
+  inputPortTypes:
+    0:
+      port_category: Inherited
+      supported_port_types_for_inheritance:
+        - signal_value_type: double
+        - signal_value_type: int
+        - signal_value_type: bool
+      inheritance_group: 1
+  inputPortLabels:
+    generator: '["control", "true", "false"] if Mode == "condition" else ["control"] + [f"{i}" for i in range(NumberOfInputs)]'
+  blockWidth: 100
+  blockHeight: 80
+
+- name: Concatenate
+  commonBlock: TypedBlock
+  metadata: {category: Routing}
+  configurationValues:
+    - name: DataType
+      defaultValue: matrix<double>
+      type: enum
+      options: [matrix<int>, matrix<double>, matrix<bool>, matrix<complex_double>]
+    - name: Direction
+      defaultValue: vertical
+      type: enum
+      options: [vertical, horizontal]
+    - name: NumberOfInputs
+      defaultValue: 2
+      type: int
+      min: 1
+  inputPortNumber: NumberOfInputs
+  outputPortNumber: 1
+
+- name: Selector
+  commonBlock: TypedBlock
+  metadata: {category: Routing}
+  configurationValues:
+    - name: DataType
+      defaultValue: matrix<double>
+      type: enum
+      options: [matrix<int>, matrix<double>, matrix<bool>, matrix<complex_double>]
+    - name: Rows
+      defaultValue: []
+      type: int[]
+      description: Numbers of the rows to take, from 0. Empty for all of them
+    - name: Columns
+      defaultValue: []
+      type: int[]
+      description: Numbers of the columns to take, from 0. Empty for all of them
+  inputPortNumber: 1
+  outputPortNumber: 1
+
+- name: TypeConversion
+  metadata: {category: Routing}
+  blockTextExpression: 'f"{OutputDataType}"'
+  configurationValues:
+    - name: InputDataType
+      defaultValue: int
+      type: enum
+      options: [int, double, bool, complex_double, matrix<int>, matrix<double>, matrix<bool>, matrix<complex_double>]
+    - name: OutputDataType
+      defaultValue: double
+      type: enum
+      description: A scalar can only be converted to another scalar, and a matrix to another matrix
+      options: [int, double, bool, complex_double, matrix<int>, matrix<double>, matrix<bool>, matrix<complex_double>]
+    - name: Rounding
+      defaultValue: nearest
+      type: enum
+      options: [nearest, floor, ceil, fix]
+      visibleWhen:
+        OutputDataType: [int, matrix<int>]
+    - name: ComplexPart
+      defaultValue: real
+      type: enum
+      options: [real, imaginary, magnitude, phase]
+      visibleWhen:
+        InputDataType: [complex_double, matrix<complex_double>]
+  inputPortNumber: 1
+  outputPortNumber: 1
+  inputPortTypes:
+    all:
+      signal_value_type: InputDataType
+  outputPortTypes:
+    all:
+      inheritance_group: 1 # It does not have the type of the input
+      signal_value_type: OutputDataType
+
+- name: PackMatrix
+  metadata: {category: Routing}
+  configurationValues:
+    - name: DataTypeCategory
+      defaultValue: FullySupportedSignalValue
+      type: enum
+      options:
+        - Inherited
+        - FullySupportedSignalValue
+    - name: DataType
+      defaultValue: double
+      type: enum
+      options:
+        - int
+        - double
+        - bool
+        - complex_double
+        - string
+        - matrix<int>
+        - matrix<double>
+        - matrix<bool>
+        - matrix<complex_double>
+    - name: Rows
+      defaultValue: 2
+      type: int
+    - name: Columns
+      defaultValue: 2
+      type: int
+  inputPortNumber: Rows * Columns
+  outputPortNumber: 1
+  inputPortTypes:
+    all:
+      port_category: DataTypeCategory
+      signal_value_type: DataType
+      supported_port_types_for_inheritance:
+        - FullySupportedSignalValueType.Any
+      inheritance_group: 0
+  outputPortTypes:
+    all:
+      port_category: FullySupportedSignalValue
+      signal_value_type: matrix<DataType>
+      inheritance_group: 1
+  inputPortLabels:
+    generator: '[f"{r},{c}" for r in range(Rows) for c in range(Columns)]'
+
+- name: UnpackMatrix
+  metadata: {category: Routing}
+  configurationValues:
+    - name: DataTypeCategory
+      defaultValue: FullySupportedSignalValue
+      type: enum
+      options:
+        - Inherited
+        - FullySupportedSignalValue
+    - name: DataType
+      defaultValue: double
+      type: enum
+      options:
+        - int
+        - double
+        - bool
+        - complex_double
+        - string
+        - matrix<int>
+        - matrix<double>
+        - matrix<bool>
+        - matrix<complex_double>
+    - name: Rows
+      defaultValue: 2
+      type: int
+    - name: Columns
+      defaultValue: 2
+      type: int
+  inputPortNumber: 1
+  outputPortNumber: Rows * Columns
+  inputPortTypes:
+    all:
+      port_category: DataTypeCategory
+      signal_value_type: matrix<DataType>
+      inheritance_group: 1
+  outputPortTypes:
+    all:
+      port_category: FullySupportedSignalValue
+      signal_value_type: DataType
+      supported_port_types_for_inheritance:
+        - FullySupportedSignalValueType.Any
+      inheritance_group: 0
+  outputPortLabels:
+    generator: '[f"{r},{c}" for r in range(Rows) for c in range(Columns)]'

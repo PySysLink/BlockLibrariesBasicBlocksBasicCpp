@@ -1,6 +1,14 @@
 # Define a library
 add_library(BlockLibrariesBasicBlocksBasicCpp SHARED
     RegisterBasicCppFactories.cpp
+    Sources/Sources.cpp
+    Math/Math.cpp
+    Nonlinear/Nonlinear.cpp
+    Logic/Logic.cpp
+    Dynamic/Dynamic.cpp
+    Rate/Rate.cpp
+    Routing/Routing.cpp
+    Sinks/Sinks.cpp
 )
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)

@@ -1,0 +1,51 @@
+- name: LogicalOperator
+  commonBlock: TypedBlock
+  metadata: {category: Logic}
+  blockTextExpression: 'f"{Operator}"'
+  configurationValues:
+    - name: DataType
+      defaultValue: bool
+      type: enum
+      options: [bool, matrix<bool>]
+    - name: Operator
+      defaultValue: AND
+      type: enum
+      options: [AND, OR, XOR, NAND, NOR, XNOR, NOT]
+    - name: NumberOfInputs
+      defaultValue: 2
+      type: int
+      min: 1
+      visibleWhen:
+        Operator: [AND, OR, XOR, NAND, NOR, XNOR]
+  inputPortNumber: 1 if Operator == "NOT" else NumberOfInputs
+  outputPortNumber: 1
+  blockWidth: 80
+
+- name: RelationalOperator
+  metadata: {category: Logic}
+  blockTextExpression: 'f"A {Operator} B"'
+  configurationValues:
+    - name: DataType
+      defaultValue: double
+      type: enum
+      options: [int, double, bool, matrix<int>, matrix<double>, matrix<bool>]
+    - name: Operator
+      defaultValue: '>='
+      type: enum
+      options: ['<', '<=', '>', '>=', '==', '!=']
+    - name: ZeroCrossingDetection
+      defaultValue: true
+      type: bool
+      description: Make the solver step exactly when the result changes
+  inputPortNumber: 2
+  outputPortNumber: 1
+  inputPortTypes:
+    all:
+      signal_value_type: DataType
+  outputPortTypes:
+    all:
+      inheritance_group: 1 # It does not have the type of the input
+      signal_value_type_expression: '"matrix<bool>" if "matrix" in DataType else "bool"'
+  inputPortLabels:
+    labels: ['A', 'B']
+  blockWidth: 80

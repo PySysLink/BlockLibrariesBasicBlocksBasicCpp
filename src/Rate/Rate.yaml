@@ -1,0 +1,29 @@
+- name: ContinuousToDiscrete
+  commonBlock: TypedBlock
+  metadata: {category: Rate}
+  configurationValues:
+    - name: ContinuousSampleTimeGroup
+      defaultValue: 1
+      type: int
+    - name: DiscreteSampleTime
+      defaultValue: -1
+      type: double
+  inputPortNumber: 1
+  outputPortNumber: 1
+
+- name: DiscreteToContinuous
+  commonBlock: TypedBlock
+  metadata: {category: Rate}
+  configurationValues:
+    - name: Hold
+      defaultValue: zero order
+      type: enum
+      options: [zero order, first order]
+    - name: DiscreteSampleTime
+      defaultValue: -1
+      type: double
+    - name: ContinuousSampleTimeGroup
+      defaultValue: 1
+      type: int
+  inputPortNumber: 1
+  outputPortNumber: 1
