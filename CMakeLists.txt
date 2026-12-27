@@ -37,7 +37,11 @@ find_package(PySysLinkBase ${PYSYSLINK_BASE_VERSION} REQUIRED)
 
 # Add subdirectories
 add_subdirectory(src)
-# add_subdirectory(Tests)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
 
 
 # set(PY_SYS_LINK_BASE_INCLUDE_DIRS "${CMAKE_INSTALL_PREFIX}/include")

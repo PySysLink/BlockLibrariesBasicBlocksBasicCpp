@@ -25,7 +25,7 @@ class ZeroCrossings(unittest.TestCase):
     solvers = {"explicit": EXPLICIT, "implicit": IMPLICIT, "euler backward": {
         "Type[string]": "EulerBackward", "MaximumIterations[double]": 50.0, "FirstTimeStep[double]": 0.03, "Tolerance[double]": 1e-10}}
 
-    # The output file has 6 significant digits, and the default tolerance of the events is 1e-6
+    # The default tolerance of the events is 1e-6, and the signals between them accumulate errors of the solver
     def assertHasTimes(self, signal, expected, delta=2e-5):
         for time in expected:
             closest = min((t for t, _ in signal), key=lambda t: abs(t - time))

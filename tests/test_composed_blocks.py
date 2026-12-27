@@ -92,7 +92,8 @@ class Sources(SignalTestCase):
 
     def test_discrete(self):
         step = block("u", "Step", TimeDomain="discrete", SampleTime=0.4)
-        self.assertEqual(simulate([step], [], ["u"], stop=1.5)["u"], [(0, 0), (0.4, 0), (0.8, 0), (1.2, 1)])
+        u = simulate([step], [], ["u"], stop=1.5)["u"]
+        self.assertEqual([(round(time, 9), value) for time, value in u], [(0, 0), (0.4, 0), (0.8, 0), (1.2, 1)])
 
     def test_signal_generator(self):
         def fraction(t, frequency, phase):

@@ -422,12 +422,12 @@ blockLibraries:
             visibleWhen: {Form: coefficients}
           - name: Zeros
             defaultValue: []
-            type: string[]
+            type: complex_double[]
             description: Complex ones like -1+2j, in conjugate pairs
             visibleWhen: {Form: zeros and poles}
           - name: Poles
             defaultValue: ['-1']
-            type: string[]
+            type: complex_double[]
             description: Complex ones like -1+2j, in conjugate pairs
             visibleWhen: {Form: zeros and poles}
           - name: Gain

@@ -10,7 +10,7 @@ class Rate(SignalTestCase):
         for shuffle in (None, 1, 2, 3):
             blocks = [ramp("u"), block("y", "ContinuousToDiscrete", ContinuousSampleTimeGroup=0, DiscreteSampleTime=0.1)]
             y = simulate(blocks, [("u", "y")], ["y"], stop=1.0, shuffle=shuffle)["y"]
-            self.assertEqual([t for t, _ in y], [round(0.1 * k, 6) for k in range(11)])
+            self.assertEqual([round(t, 9) for t, _ in y], [round(0.1 * k, 9) for k in range(11)])
             self.assertFollows(y, lambda t: t)
 
     def test_discrete_to_continuous(self):

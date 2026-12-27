@@ -1,6 +1,6 @@
 import unittest
 
-# The output file has 6 significant digits, and the default tolerance of the events is 1e-6
+# The default tolerance of the events is 1e-6, and the signals between them accumulate errors of the solver
 TOLERANCE = 2e-5
 
 
