@@ -42,7 +42,18 @@ namespace BlockLibraries::BasicBlocksBasicCpp
             std::vector<T> ComputeOutputsOfCppBlock(const std::vector<T> inputs, const SampleTimePointer, double, bool = false) override
             {
                 const T& input = inputs[0];
-                return {T(input(GetIndexes(rows, input.rows()), GetIndexes(columns, input.cols())))};
+                const std::vector<int> selectedRows = GetIndexes(rows, input.rows());
+                const std::vector<int> selectedColumns = GetIndexes(columns, input.cols());
+                // Element by element, because Eigen can not take a list of indexes until its version 3.4
+                T output(selectedRows.size(), selectedColumns.size());
+                for (std::size_t row = 0; row < selectedRows.size(); row++)
+                {
+                    for (std::size_t column = 0; column < selectedColumns.size(); column++)
+                    {
+                        output(row, column) = input(selectedRows[row], selectedColumns[column]);
+                    }
+                }
+                return {output};
             }
     };
 } // namespace BlockLibraries::BasicBlocksBasicCpp

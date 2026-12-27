@@ -29,6 +29,12 @@ target_link_libraries(BlockLibrariesBasicBlocksBasicCpp
 find_package(Eigen3 REQUIRED NO_MODULE)
 target_link_libraries(BlockLibrariesBasicBlocksBasicCpp PRIVATE Eigen3::Eigen)
 
+# -------------------------------------------------------------------
+# fmt, used by the log messages in the headers of BlockTypeSupportsBasicCpp
+# -------------------------------------------------------------------
+find_package(fmt REQUIRED)
+target_link_libraries(BlockLibrariesBasicBlocksBasicCpp PRIVATE fmt::fmt)
+
 set_target_properties(BlockLibrariesBasicBlocksBasicCpp PROPERTIES 
     POSITION_INDEPENDENT_CODE ON
     VERSION ${PROJECT_VERSION}
