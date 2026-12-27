@@ -44,7 +44,11 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                         return std::make_unique<Constant<I>>(cfg, handler, inputPortAmount, outputPortAmount);
 
                   if (blockClass == "BasicBlocks/Adder")
-                        return std::make_unique<Adder<I>>(cfg, handler, inputPortAmount, outputPortAmount);
+                        if constexpr (!std::is_same_v<I, std::string>) {
+                              return std::make_unique<Adder<I>>(cfg, handler, inputPortAmount, outputPortAmount);
+                        } else {
+                              throw std::invalid_argument("Adder does not support string.");
+                        }
 
                   if (blockClass == "BasicBlocks/Display")
                         return std::make_unique<Display<I>>(cfg, handler, inputPortAmount, outputPortAmount);
@@ -61,10 +65,10 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                         return std::make_unique<ContinuousToDiscrete<I>>(cfg, handler, inputPortAmount, outputPortAmount);
 
                   if (blockClass == "BasicBlocks/Gain")
-                        if constexpr (!(std::is_same_v<I, bool> || std::is_same_v<I, PySysLinkBase::BoolMatrix>)) {
+                        if constexpr (!(std::is_same_v<I, bool> || std::is_same_v<I, PySysLinkBase::BoolMatrix> || std::is_same_v<I, std::string>)) {
                               return std::make_unique<Gain<I>>(cfg, handler, inputPortAmount, outputPortAmount);
                         } else {
-                              throw std::invalid_argument("Gain does not support bool.");
+                              throw std::invalid_argument("Gain does not support bool or string.");
                         }
                   if (blockClass == "BasicBlocks/Saturation")
                   {

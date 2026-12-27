@@ -112,6 +112,11 @@ blockLibraries:
           - name: ContinuousSampleTimeGroup
             defaultValue: 1
             type: int
+          - name: ZeroCrossingDetection
+            defaultValue: true
+            type: bool
+            metadata:
+              description: Make the solver step exactly when the integrator value crosses zero
         inputPortNumber: 1
         inputPortTypes:
           all:

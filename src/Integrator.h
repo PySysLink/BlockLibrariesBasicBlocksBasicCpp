@@ -15,6 +15,7 @@ namespace BlockLibraries::BasicBlocksBasicCpp
     {
         private:
             double integratorValue;
+            bool zeroCrossingDetection;
         public:
             Integrator(std::map<std::string, PySysLinkBase::ConfigurationValue> configurationValues, std::shared_ptr<PySysLinkBase::IBlockEventsHandler> eventHandler, int inputPortNumber, int outputPortNumber);
 
@@ -36,6 +37,15 @@ namespace BlockLibraries::BasicBlocksBasicCpp
         catch (...) // TODO change to correct error
         {
             this->integratorValue = 0;
+        }
+
+        try
+        {
+            this->zeroCrossingDetection = PySysLinkBase::ConfigurationValueManager::TryGetConfigurationValue<bool>("ZeroCrossingDetection", configurationValues);
+        }
+        catch (const std::out_of_range&)
+        {
+            this->zeroCrossingDetection = true;
         }
 
         int continuousSampleTimeGroup;
@@ -77,6 +87,10 @@ namespace BlockLibraries::BasicBlocksBasicCpp
     template <typename T>
     const std::vector<std::pair<double, double>> Integrator<T>::GetEvents(const std::vector<T> inputs, const std::shared_ptr<PySysLinkBase::SampleTime> sampleTime, double eventTime, std::vector<double> eventTimeStates, bool includeKnownEvents) const
     {
+        if (!this->zeroCrossingDetection)
+        {
+            return {};
+        }
         return {std::make_pair(eventTimeStates[0], std::numeric_limits<double>::quiet_NaN())};
     }
 } // namespace BlockLibraries::BasicBlocksBasicCpp
