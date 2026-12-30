@@ -11,7 +11,7 @@
   inputPortNumber: length(Gains)
   outputPortNumber: 1
   inputPortLabels:
-    labels: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N']
+    generator: '["+" if gain == 1 else "−" if gain == -1 else str(gain) for gain in Gains]'
   blockShape: circle
   blockHeight: 60
   blockWidth: 60
@@ -53,7 +53,7 @@
   inputPortNumber: length(Operations)
   outputPortNumber: 1
   inputPortLabels:
-    generator: '[operation for operation in Operations]'
+    generator: '["÷" if operation == "/" else "×" for operation in Operations]'
   blockWidth: 60
 
 - name: MinMax

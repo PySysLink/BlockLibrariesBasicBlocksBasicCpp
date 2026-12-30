@@ -40,7 +40,7 @@ def block(name, block_type, **properties):
     with contextlib.redirect_stdout(io.StringIO()):
         render = plugin.get_block_render_information(HighLevelBlock.from_dict(result, {}), "").to_dict()
     result.update(inputPorts=render["input_ports"], inputPortTypes=render["input_port_types"],
-                  outputPorts=render["output_ports"], outputPortTypes=render["output_port_types"])
+                  outputPorts=render["output_ports"], outputPortTypes=render["output_port_types"], blockRenderInformation=render)
     return result
 
 
@@ -139,6 +139,15 @@ class WithoutMemory(SignalTestCase):
         self.assertAlmostEqual(self.evaluate(block("y", "Trigonometry", Function="cos"), 0), 1)
         self.assertAlmostEqual(self.evaluate(block("y", "Trigonometry", Function="atan2"), 1, 0), math.pi / 2, delta=1e-5)
         self.assertEqual(self.evaluate(block("y", "Rounding", DataType="matrix<double>", Function="floor"), [[1.5, -1.5]], data_type="matrix<double>"), [[1, -2]])
+
+    def test_port_labels(self):
+        for block_type, options, expected in (
+            ("Adder", {"Gains": [1, -1, 2, "1/3"]}, ["+", "−", "2", "0.333333"]), ("Product", {"Operations": "*/"}, ["×", "÷"]),
+            ("Concatenate", {"NumberOfInputs": 3}, ["1", "2", "3"]), ("MathFunction", {"Function": "pow"}, ["base", "exponent"]),
+            ("MathFunction", {"Function": "mod"}, ["x", "y"]), ("MathFunction", {"Function": "abs"}, [""]), ("Gain", {}, [None]),
+        ):
+            with self.subTest(block_type, **options):
+                self.assertEqual(block("y", block_type, **options)["blockRenderInformation"]["input_port_labels"], expected)
 
     def test_inherited_types(self):
         for block_type, options, expected in (("MathFunction", {"Function": "abs"}, [[1.5, 1.5]]), ("DeadZone", {}, [[1, -1]]),

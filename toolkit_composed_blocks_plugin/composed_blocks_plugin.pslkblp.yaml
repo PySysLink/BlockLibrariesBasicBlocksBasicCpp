@@ -189,6 +189,8 @@ blockLibraries:
               - signal_value_type: matrix<complex_double>
         outputPortTypes:
           all: *all_numbers
+        inputPortLabels:
+          generator: '["base", "exponent"] if Function == "pow" else ["x", "y"] if PortCount == 2 else [""]'
         blockWidth: 80
 
       - name: Trigonometry

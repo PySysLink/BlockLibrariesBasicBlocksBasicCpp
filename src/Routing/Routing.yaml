@@ -60,6 +60,8 @@
       min: 1
   inputPortNumber: NumberOfInputs
   outputPortNumber: 1
+  inputPortLabels:
+    generator: '[str(i + 1) for i in range(PortCount)]'
 
 - name: Selector
   commonBlock: TypedBlock
