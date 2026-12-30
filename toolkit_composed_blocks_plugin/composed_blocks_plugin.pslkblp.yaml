@@ -54,6 +54,7 @@ blockLibraries:
     blockTypes:
       # Sources
       - name: Clock
+        description: The simulation time, in seconds.
         commonBlock: TimedBlock
         metadata: {category: Sources}
         inputPortNumber: 0
@@ -61,6 +62,7 @@ blockLibraries:
         blockWidth: 80
 
       - name: Step
+        description: Changes from an initial value to a final one at a given time.
         commonBlock: TimedBlock
         metadata: {category: Sources}
         configurationValues:
@@ -78,6 +80,7 @@ blockLibraries:
         blockWidth: 80
 
       - name: Ramp
+        description: Constant until a start time, when it begins to grow with a constant slope.
         commonBlock: TimedBlock
         metadata: {category: Sources}
         configurationValues:
@@ -90,11 +93,13 @@ blockLibraries:
           - name: Slope
             defaultValue: 1
             type: double
+            description: Change of the output in each second
         inputPortNumber: 0
         outputPortNumber: 1
         blockWidth: 80
 
       - name: SignalGenerator
+        description: Periodic signal with the shape of a sine, a square, a triangle or a sawtooth.
         commonBlock: TimedBlock
         metadata: {category: Sources}
         blockTextExpression: 'f"{Waveform}"'
@@ -106,9 +111,11 @@ blockLibraries:
           - name: Amplitude
             defaultValue: 1
             type: double
+            description: Greatest difference with the Offset
           - name: Offset
             defaultValue: 0
             type: double
+            description: Added to the signal
           - name: Frequency
             defaultValue: 1
             type: double
@@ -127,6 +134,10 @@ blockLibraries:
         blockWidth: 100
 
       - name: FromFile
+        description: >-
+          Signal given by two columns of a text file, one with the times and another one with the values. The columns
+          can be separated by commas, semicolons, tabs or spaces, and the file can start with lines of headers. It is
+          used, for example, to simulate a model with measured data.
         commonBlock: TimedBlock
         metadata: {category: Sources}
         blockTextExpression: 'f"File {File}"'
@@ -155,12 +166,16 @@ blockLibraries:
           - name: AfterEnd
             defaultValue: hold
             type: enum
+            description: The signal after the last time of the file
             options: [hold, extrapolate, repeat]
         inputPortNumber: 0
         outputPortNumber: 1
 
       # Math
       - name: MathFunction
+        description: >-
+          Mathematical function of the input, such as an exponential, a logarithm, a square root or an absolute value.
+          The functions pow, hypot, mod and rem have two inputs.
         commonBlock: TypedBlock
         metadata: {category: Math}
         blockTextExpression: 'f"{Function}"'
@@ -194,6 +209,9 @@ blockLibraries:
         blockWidth: 80
 
       - name: Trigonometry
+        description: >-
+          Trigonometric and hyperbolic functions, and their inverses. The function atan2 has two inputs, and gives the
+          angle of a vector in the four quadrants.
         commonBlock: TypedBlock
         metadata: {category: Math}
         blockTextExpression: 'f"{Function}"'
@@ -218,6 +236,7 @@ blockLibraries:
         blockWidth: 80
 
       - name: Rounding
+        description: Rounds the input to an integer value, without changing its type.
         commonBlock: TypedBlock
         metadata: {category: Math}
         blockTextExpression: 'f"{Function}"'
@@ -232,6 +251,7 @@ blockLibraries:
         blockWidth: 80
 
       - name: Transpose
+        description: Transpose of a matrix. With complex numbers, it can also be the conjugate transpose.
         metadata: {category: Math}
         blockText: '$u^T$'
         configurationValues:
@@ -242,6 +262,7 @@ blockLibraries:
           - name: Conjugate
             defaultValue: false
             type: bool
+            description: Also conjugate the elements
             visibleWhen: {DataType: matrix<complex_double>}
         inputPortNumber: 1
         outputPortNumber: 1
@@ -252,6 +273,7 @@ blockLibraries:
         blockWidth: 60
 
       - name: MatrixInverse
+        description: Inverse of a square matrix, or pseudo inverse of any matrix.
         metadata: {category: Math}
         blockText: '$u^{-1}$'
         configurationValues:
@@ -272,6 +294,9 @@ blockLibraries:
         blockWidth: 60
 
       - name: Reduce
+        description: >-
+          Reduces a matrix to one value, such as the sum of its elements, its norm or its determinant. Some functions
+          can also give one value for each column or row.
         metadata: {category: Math}
         blockTextExpression: 'f"{Function}"'
         configurationValues:
@@ -305,6 +330,9 @@ blockLibraries:
 
       # Nonlinear
       - name: DeadZone
+        description: >-
+          The output is zero when the input is between Start and End. Out of them, it is the difference between the
+          input and the nearest one.
         commonBlock: TypedBlock
         metadata: {category: Nonlinear}
         configurationValues:
@@ -318,6 +346,7 @@ blockLibraries:
         outputPortNumber: 1
 
       - name: Quantizer
+        description: Rounds the input to the nearest multiple of an interval, like an analog to digital converter.
         commonBlock: TypedBlock
         metadata: {category: Nonlinear}
         configurationValues:
@@ -328,15 +357,20 @@ blockLibraries:
         outputPortNumber: 1
 
       - name: RateLimiter
+        description: >-
+          Limits the slope of the signal. When the input changes faster than the limits, the output follows it with the
+          greatest slope that is allowed.
         commonBlock: TimedBlock
         metadata: {category: Nonlinear}
         configurationValues:
           - name: RisingLimit
             defaultValue: 1
             type: double
+            description: Greatest slope, in units per second
           - name: FallingLimit
             defaultValue: -1
             type: double
+            description: Smallest slope, that is negative, in units per second
           - name: InitialValue
             defaultValue: 0
             type: double
@@ -351,6 +385,9 @@ blockLibraries:
 
       # Logic
       - name: CompareToConstant
+        description: >-
+          Compares the input with a constant. The output is true when the comparison is met. With matrices, each element
+          is compared.
         metadata: {category: Logic}
         blockTextExpression: 'f"{Operator} {Constant}"'
         configurationValues:
@@ -361,6 +398,7 @@ blockLibraries:
           - name: Operator
             defaultValue: '>='
             type: enum
+            description: Comparison of the input with the Constant
             options: ['<', '<=', '>', '>=', '==', '!=']
           - name: Constant
             defaultValue: 0
@@ -380,12 +418,14 @@ blockLibraries:
         blockWidth: 80
 
       - name: EdgeDetector
+        description: Detects the changes of a boolean signal. The output is true only in the sample where the input changes.
         metadata: {category: Logic}
         blockTextExpression: 'f"{Edge} edge"'
         configurationValues:
           - name: Edge
             defaultValue: rising
             type: enum
+            description: rising is from false to true, and falling from true to false
             options: [rising, falling, either]
           - name: InitialValue
             defaultValue: false
@@ -404,6 +444,10 @@ blockLibraries:
 
       # Dynamic
       - name: TransferFunction
+        description: >-
+          Continuous or discrete linear system with one input and one output, given by the coefficients of its transfer
+          function, or by its zeros, poles and gain. The order of the numerator can not be higher than the one of the
+          denominator.
         commonBlock: TimedBlock
         metadata: {category: Dynamic}
         blockTextExpression: '"$H(s)$" if TimeDomain == "continuous" else "$H(z)$"'
@@ -441,6 +485,10 @@ blockLibraries:
         blockWidth: 100
 
       - name: Derivative
+        description: >-
+          Derivative of the input. The continuous one has a first order filter, since the exact derivative of a signal
+          can not be calculated. The discrete one is the difference with the previous sample, divided by the sample
+          time.
         commonBlock: TimedBlock
         metadata: {category: Dynamic}
         blockText: '$\frac{\mathrm{d}u}{\mathrm{d}t}$'
@@ -448,6 +496,7 @@ blockLibraries:
           - name: FilterTimeConstant
             defaultValue: 0.01
             type: double
+            description: Smaller values are closer to the exact derivative, but need shorter steps
             unit: s
             visibleWhen: {TimeDomain: continuous}
           - name: InitialInput
@@ -459,12 +508,16 @@ blockLibraries:
         blockWidth: 60
 
       - name: DiscreteIntegrator
+        description: >-
+          Integral of a discrete signal, calculated with the forward Euler, backward Euler or trapezoidal method. The
+          output can have limits.
         metadata: {category: Dynamic}
         blockTextExpression: '"$\\frac{T}{z-1}$" if Method == "forward Euler" else "$\\frac{Tz}{z-1}$" if Method == "backward Euler" else "$\\frac{T(z+1)}{2(z-1)}$"'
         configurationValues:
           - name: Method
             defaultValue: forward Euler
             type: enum
+            description: With forward Euler, the output does not depend on the current input
             options: [forward Euler, backward Euler, trapezoidal]
           - name: InitialValue
             defaultValue: 0
@@ -475,6 +528,7 @@ blockLibraries:
           - name: LimitOutput
             defaultValue: false
             type: bool
+            description: Keep the integral between LowerLimit and UpperLimit
           - name: UpperLimit
             defaultValue: 1
             type: double
@@ -492,6 +546,10 @@ blockLibraries:
         blockWidth: 100
 
       - name: PID
+        description: >-
+          Continuous or discrete PID controller, whose input is the error, or the setpoint and the measurement. The
+          derivative term has a filter, and the output can have limits, with several methods to avoid the windup of the
+          integral.
         commonBlock: TimedBlock
         metadata: {category: Dynamic}
         configurationValues:
@@ -502,12 +560,15 @@ blockLibraries:
           - name: Kp
             defaultValue: 1
             type: double
+            description: Proportional gain
           - name: Ki
             defaultValue: 1
             type: double
+            description: Integral gain
           - name: Kd
             defaultValue: 0
             type: double
+            description: Derivative gain
           - name: FilterCoefficient
             defaultValue: 100
             type: double
@@ -515,17 +576,21 @@ blockLibraries:
           - name: ProportionalSetpointWeight
             defaultValue: 1
             type: double
+            description: Part of the setpoint in the proportional term
             visibleWhen: {Inputs: setpoint and measurement}
           - name: DerivativeSetpointWeight
             defaultValue: 0
             type: double
+            description: Part of the setpoint in the derivative term. With 0, the steps of the setpoint do not make peaks
             visibleWhen: {Inputs: setpoint and measurement}
           - name: InitialIntegral
             defaultValue: 0
             type: double
+            description: Integral term at the start
           - name: LimitOutput
             defaultValue: false
             type: bool
+            description: Keep the output between LowerLimit and UpperLimit
           - name: UpperLimit
             defaultValue: 1
             type: double
@@ -543,6 +608,7 @@ blockLibraries:
           - name: BackCalculationGain
             defaultValue: 1
             type: double
+            description: How fast the integral follows the limited output
             visibleWhen: {LimitOutput: true, AntiWindup: back calculation}
         inputPortNumber: 1 if Inputs == "error" else 2
         outputPortNumber: 1

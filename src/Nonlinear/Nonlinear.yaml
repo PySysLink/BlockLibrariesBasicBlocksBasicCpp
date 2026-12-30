@@ -1,4 +1,5 @@
 - name: Saturation
+  description: Limits the input between a lower and an upper value. With matrices, each element is limited.
   commonBlock: TypedBlock
   metadata: {category: Nonlinear}
   blockText: '$\sat$'
@@ -18,6 +19,9 @@
   blockWidth: 60
 
 - name: Relay
+  description: >-
+    Changes between two output values, with hysteresis. It turns on when the input reaches OnThreshold, and stays on
+    until the input goes below OffThreshold.
   commonBlock: TypedBlock
   metadata: {category: Nonlinear}
   configurationValues:
@@ -32,9 +36,11 @@
     - name: OnValue
       defaultValue: 1
       type: double
+      description: Output when it is on
     - name: OffValue
       defaultValue: 0
       type: double
+      description: Output when it is off
     - name: InitiallyOn
       defaultValue: false
       type: bool
@@ -48,6 +54,9 @@
   blockWidth: 80
 
 - name: LookupTable
+  description: >-
+    Function of one or two inputs that is given by a table. The output for the values between the breakpoints is
+    interpolated. In the table of two dimensions, the first input selects the row and the second one the column.
   commonBlock: TypedBlock
   metadata: {category: Nonlinear}
   blockTextExpression: 'f"Table {Dimensions}D"'
@@ -60,10 +69,12 @@
     - name: Breakpoints
       defaultValue: [0, 1]
       type: double[]
+      description: Values of the input, in ascending order
       visibleWhen: {Dimensions: 1}
     - name: Values
       defaultValue: [0, 1]
       type: double[]
+      description: Output for each of the Breakpoints
       visibleWhen: {Dimensions: 1}
     - name: RowBreakpoints
       defaultValue: [0, 1]
@@ -78,6 +89,7 @@
     - name: Table
       defaultValue: [[0, 1], [1, 2]]
       type: matrix<double>
+      description: Output for each row and column
       visibleWhen: {Dimensions: 2}
     - name: Interpolation
       defaultValue: linear

@@ -1,4 +1,7 @@
 - name: LogicalOperator
+  description: >-
+    Logical operation between its inputs, that are boolean. With more than two inputs, XOR is true when an odd number of
+    them are true. With matrices, it is calculated for each element.
   commonBlock: TypedBlock
   metadata: {category: Logic}
   blockTextExpression: 'f"{Operator}"'
@@ -22,6 +25,9 @@
   blockWidth: 80
 
 - name: RelationalOperator
+  description: >-
+    Compares two signals. The output is true when the comparison of the first input with the second one is met. With
+    matrices, each element is compared.
   metadata: {category: Logic}
   blockTextExpression: 'f"A {Operator} B"'
   configurationValues:
@@ -32,6 +38,7 @@
     - name: Operator
       defaultValue: '>='
       type: enum
+      description: Comparison of A with B
       options: ['<', '<=', '>', '>=', '==', '!=']
     - name: ZeroCrossingDetection
       defaultValue: true

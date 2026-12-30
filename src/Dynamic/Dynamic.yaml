@@ -1,4 +1,8 @@
 - name: Integrator
+  description: >-
+    Integral of the input over time, starting at an initial value. It is the basic block to build continuous systems,
+    where its output is a state and its input is the derivative of that state. The output can have limits: the integral
+    stops at a limit, and leaves it as soon as the sign of the input changes.
   metadata: {category: Dynamic}
   blockText: '$\int \mathrm{d}t$'
   configurationValues:
@@ -13,6 +17,7 @@
     - name: LimitOutput
       defaultValue: false
       type: bool
+      description: Keep the integral between LowerLimit and UpperLimit
     - name: UpperLimit
       defaultValue: 1
       type: double
@@ -39,6 +44,9 @@
   blockWidth: 60
 
 - name: StateSpace
+  description: >-
+    Continuous or discrete linear system, given by its A, B, C and D matrices. It can have several inputs and outputs,
+    with columns as the signals of its ports.
   metadata: {category: Dynamic}
   blockTextExpression: '"$\\dot{x} = Ax + Bu$" if TimeDomain == "continuous" else "$x_{k+1} = Ax_k + Bu_k$"'
   configurationValues:
@@ -86,6 +94,9 @@
   blockWidth: 160
 
 - name: TransportDelay
+  description: >-
+    Delays a continuous signal some time, like the flow through a pipe. The signal is saved at each step of the solver,
+    and the values between two steps are interpolated.
   metadata: {category: Dynamic}
   blockTextExpression: 'f"Delay {Delay} s"'
   configurationValues:
@@ -96,9 +107,11 @@
     - name: Delay
       defaultValue: 1
       type: double
+      description: In seconds, greater than 0
     - name: InitialValue
       defaultValue: 0
       type: DataType
+      description: Output until the Delay has passed
     - name: ContinuousSampleTimeGroup
       defaultValue: 1
       type: int
@@ -116,6 +129,9 @@
       signal_value_type: DataType
 
 - name: Delay
+  description: >-
+    Delays a discrete signal a number of samples. With one sample, it is the unit delay, used to store the state of the
+    discrete systems.
   commonBlock: TypedBlock
   metadata: {category: Dynamic}
   blockTextExpression: 'f"$z^{{-{Samples}}}$"'
@@ -123,10 +139,12 @@
     - name: Samples
       defaultValue: 1
       type: int
+      description: Number of samples
       min: 1
     - name: InitialValue
       defaultValue: 0
       type: DataType
+      description: Output until the first delayed sample arrives
     - name: SampleTime
       defaultValue: -1
       type: double
@@ -135,6 +153,9 @@
   blockWidth: 80
 
 - name: Accumulator
+  description: >-
+    Sum of the input in all the previous samples, plus the initial value. The current sample is not in the sum until the
+    next one.
   commonBlock: TypedBlock
   metadata: {category: Dynamic}
   configurationValues:

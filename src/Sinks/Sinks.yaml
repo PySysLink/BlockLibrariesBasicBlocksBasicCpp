@@ -1,10 +1,16 @@
 - name: Display
+  description: >-
+    Saves the input in the results of the simulation. It is not plotted in the editor: use it to process the values with
+    other tools, and the scope block to see them.
   commonBlock: TypedBlock
   metadata: {category: Sinks}
   inputPortNumber: 1
   outputPortNumber: 0
 
 - name: StopSimulation
+  description: >-
+    Ends the simulation when its input has a given value, before its stop time. It can also make the simulation fail
+    with a message, to detect conditions that must not happen.
   metadata: {category: Sinks}
   blockText: Stop
   configurationValues:
@@ -15,10 +21,12 @@
     - name: Action
       defaultValue: stop
       type: enum
+      description: End the simulation with its results, or make it fail
       options: [stop, error]
     - name: Message
       defaultValue: ''
       type: string
+      description: Text for the log
   inputPortNumber: 1
   outputPortNumber: 0
   inputPortTypes:

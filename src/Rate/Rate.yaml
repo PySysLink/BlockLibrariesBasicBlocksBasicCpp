@@ -1,4 +1,7 @@
 - name: ContinuousToDiscrete
+  description: >-
+    Samples a continuous signal, to use it in the discrete part of a model. The output has the value of the input at the
+    last sample.
   commonBlock: TypedBlock
   metadata: {category: Rate}
   configurationValues:
@@ -8,20 +11,26 @@
     - name: DiscreteSampleTime
       defaultValue: -1
       type: double
+      description: Time between two samples of the output, in seconds, or -1 to inherit it
   inputPortNumber: 1
   outputPortNumber: 1
 
 - name: DiscreteToContinuous
+  description: >-
+    Continuous signal from a discrete one, to use it in the continuous part of a model. Between two samples, the output
+    keeps the last value (zero order hold), or follows the line of the last two values (first order hold).
   commonBlock: TypedBlock
   metadata: {category: Rate}
   configurationValues:
     - name: Hold
       defaultValue: zero order
       type: enum
+      description: The first order one is only for double and matrix<double>
       options: [zero order, first order]
     - name: DiscreteSampleTime
       defaultValue: -1
       type: double
+      description: Time between two samples of the input, in seconds, or -1 to inherit it
     - name: ContinuousSampleTimeGroup
       defaultValue: 1
       type: int

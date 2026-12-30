@@ -1,4 +1,7 @@
 - name: Switch
+  description: >-
+    The output is one of the inputs, selected by the control, that is the first port. The control can be compared with a
+    threshold to choose between two inputs, or be the number of the selected input.
   commonBlock: TypedBlock
   metadata: {category: Routing}
   configurationValues:
@@ -43,6 +46,7 @@
   blockHeight: 80
 
 - name: Concatenate
+  description: Joins several matrices in a bigger one, one below the other (vertical) or one next to the other (horizontal).
   commonBlock: TypedBlock
   metadata: {category: Routing}
   configurationValues:
@@ -64,6 +68,7 @@
     generator: '[str(i + 1) for i in range(PortCount)]'
 
 - name: Selector
+  description: Takes some of the rows and columns of a matrix, in the given order.
   commonBlock: TypedBlock
   metadata: {category: Routing}
   configurationValues:
@@ -83,6 +88,8 @@
   outputPortNumber: 1
 
 - name: TypeConversion
+  description: >-
+    Converts a signal to another type, for example to connect the output of a block to an input of a different type.
   metadata: {category: Routing}
   blockTextExpression: 'f"{OutputDataType}"'
   configurationValues:
@@ -98,12 +105,14 @@
     - name: Rounding
       defaultValue: nearest
       type: enum
+      description: fix rounds towards zero
       options: [nearest, floor, ceil, fix]
       visibleWhen:
         OutputDataType: [int, matrix<int>]
     - name: ComplexPart
       defaultValue: real
       type: enum
+      description: Part of the complex number that is converted
       options: [real, imaginary, magnitude, phase]
       visibleWhen:
         InputDataType: [complex_double, matrix<complex_double>]
@@ -118,6 +127,9 @@
       signal_value_type: OutputDataType
 
 - name: PackMatrix
+  description: >-
+    Matrix made of one scalar signal for each element. It is used to join several signals in the column that the blocks
+    with matrices need. The inputs are ordered by rows.
   metadata: {category: Routing}
   configurationValues:
     - name: DataTypeCategory
@@ -129,6 +141,7 @@
     - name: DataType
       defaultValue: double
       type: enum
+      description: Type of the elements
       options:
         - int
         - double
@@ -163,6 +176,7 @@
     generator: '[f"{r},{c}" for r in range(Rows) for c in range(Columns)]'
 
 - name: UnpackMatrix
+  description: Separates a matrix in one scalar signal for each element. The outputs are ordered by rows.
   metadata: {category: Routing}
   configurationValues:
     - name: DataTypeCategory
@@ -174,6 +188,7 @@
     - name: DataType
       defaultValue: double
       type: enum
+      description: Type of the elements
       options:
         - int
         - double

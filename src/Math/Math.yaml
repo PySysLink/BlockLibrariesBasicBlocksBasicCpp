@@ -1,6 +1,9 @@
 # ElementFunction and MatrixFunction are not here, they are used by the blocks of toolkit_composed_blocks_plugin
 
 - name: Adder
+  description: >-
+    Sum of the inputs, each one multiplied by its gain. A gain of -1 subtracts the input. The number of gains is the
+    number of inputs.
   commonBlock: TypedBlock
   metadata: {category: Math}
   blockText: '$\sum$'
@@ -8,6 +11,7 @@
     - name: Gains
       defaultValue: [1, 1]
       type: DataType[]
+      description: One for each input
   inputPortNumber: length(Gains)
   outputPortNumber: 1
   inputPortLabels:
@@ -17,6 +21,9 @@
   blockWidth: 60
 
 - name: Gain
+  description: >-
+    Multiplies the input by a constant. With matrices, the gain can be another matrix, and the product can be the one of
+    matrices, in any order, or the one of each element.
   commonBlock: TypedBlock
   metadata: {category: Math}
   blockTextExpression: 'f"{Gain}"'
@@ -27,6 +34,7 @@
     - name: Multiplication
       defaultValue: input * gain
       type: enum
+      description: Kind of product
       options: [input * gain, gain * input, element-wise]
       visibleWhen:
         DataType: [matrix<int>, matrix<double>, matrix<complex_double>]
@@ -36,6 +44,10 @@
   blockWidth: 80
 
 - name: Product
+  description: >-
+    Multiplies and divides its inputs, as given by the characters of Operations. For example, `**/` multiplies the first
+    two inputs, and divides the result by the third one. With matrices, the product can be the one of each element or
+    the one of matrices, where the division is the product by the inverse.
   commonBlock: TypedBlock
   metadata: {category: Math}
   blockText: '$\times$'
@@ -47,6 +59,7 @@
     - name: Multiplication
       defaultValue: element-wise
       type: enum
+      description: Kind of product
       options: [element-wise, matrix]
       visibleWhen:
         DataType: [matrix<int>, matrix<double>, matrix<complex_double>]
@@ -57,6 +70,9 @@
   blockWidth: 60
 
 - name: MinMax
+  description: >-
+    Minimum or maximum of the inputs, that can be integers or real numbers. With matrices, it is calculated for each
+    element.
   commonBlock: TypedBlock
   metadata: {category: Math}
   blockTextExpression: 'f"{Function}"'

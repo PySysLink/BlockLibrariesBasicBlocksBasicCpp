@@ -1,4 +1,7 @@
 - name: Constant
+  description: >-
+    A constant value of any type. The value can be a number, a text, a matrix or an expression with the variables of the
+    model.
   commonBlock: TypedBlock
   metadata: {category: Sources}
   blockTextExpression: 'f"{Value}"'
@@ -11,6 +14,10 @@
   blockWidth: 80
 
 - name: TableSource
+  description: >-
+    Signal given by a list of times and values. Between two times the signal is a line, or keeps the last value. It can
+    be repeated, for example to define a periodic signal with one of its periods. The solver makes a step at each one of
+    the times, so the corners and jumps are exact.
   metadata: {category: Sources}
   configurationValues:
     - name: Times
@@ -20,6 +27,7 @@
     - name: Values
       defaultValue: [0, 1]
       type: double[]
+      description: One for each of the Times
     - name: Interpolation
       defaultValue: linear
       type: enum
@@ -63,6 +71,7 @@
       signal_value_type: double
 
 - name: RandomNumber
+  description: Random numbers with a uniform or normal distribution, with a new one in each sample.
   metadata: {category: Sources}
   configurationValues:
     - name: Distribution
