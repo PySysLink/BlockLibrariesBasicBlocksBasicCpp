@@ -462,11 +462,8 @@ class ComposedBlocksPlugin(pysyslink_toolkit.BlockLibraryPlugin):
     def _compile_block(self, high_level_block: HighLevelBlock, pslk_path: str) -> LowLevelBlockStructure:
         composition = BlockComposition(high_level_block)
         properties = {name: entry["value"] for name, entry in high_level_block.properties.items()}
-        try:
-            if high_level_block.block_type == "FromFile":
-                _from_file(composition, properties, pslk_path)
-            else:
-                _BLOCK_TYPES[high_level_block.block_type](composition, properties)
-        except (ValueError, OSError) as error:
-            raise ValueError(f"Block {high_level_block.label} ({high_level_block.block_type}): {error}") from error
+        if high_level_block.block_type == "FromFile":
+            _from_file(composition, properties, pslk_path)
+        else:
+            _BLOCK_TYPES[high_level_block.block_type](composition, properties)
         return composition.build()

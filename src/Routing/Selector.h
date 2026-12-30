@@ -24,7 +24,7 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                 {
                     if (index < 0 || index >= size)
                     {
-                        throw std::out_of_range("Selector " + this->GetName() + " can not take the row or column " + std::to_string(index) + ", they go from 0 to " + std::to_string(size - 1) + ".");
+                        throw std::out_of_range("Can not take the row or column " + std::to_string(index) + ", they go from 0 to " + std::to_string(size - 1) + ".");
                     }
                 }
                 return result;

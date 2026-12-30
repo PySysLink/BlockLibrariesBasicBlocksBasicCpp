@@ -151,7 +151,7 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                         // The solver can try values out of the table, only the ones that it accepts are an error
                         if (extrapolation == Extrapolation::Error && !(input >= axis.breakpoints.front() && input <= axis.breakpoints.back()))
                         {
-                            throw std::out_of_range("Input " + std::to_string(input) + " is out of the table of block " + this->GetName() + ", from " +
+                            throw std::out_of_range("Input " + std::to_string(input) + " is out of the table, from " +
                                                     std::to_string(axis.breakpoints.front()) + " to " + std::to_string(axis.breakpoints.back()) + ".");
                         }
                     }

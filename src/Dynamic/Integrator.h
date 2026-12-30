@@ -37,7 +37,7 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                 {
                     if (input.rows() != initialValue.rows() || input.cols() != initialValue.cols())
                     {
-                        throw std::invalid_argument("The input of integrator " + this->GetName() + " is " + SizeText(input) + ", but its InitialValue is " + SizeText(initialValue) + ".");
+                        throw std::invalid_argument("The input is " + SizeText(input) + ", but its InitialValue is " + SizeText(initialValue) + ".");
                     }
                 }
             }

@@ -34,7 +34,7 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                 {
                     if (isVertical ? input.cols() != inputs[0].cols() : input.rows() != inputs[0].rows())
                     {
-                        throw std::invalid_argument("Block " + this->GetName() + " can not join matrices of " + SizeText(inputs[0]) + " and " + SizeText(input) + ".");
+                        throw std::invalid_argument("Can not join matrices of " + SizeText(inputs[0]) + " and " + SizeText(input) + ".");
                     }
                     length += isVertical ? input.rows() : input.cols();
                 }

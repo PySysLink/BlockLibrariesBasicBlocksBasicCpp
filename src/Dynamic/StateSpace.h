@@ -34,7 +34,7 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                 {
                     if (input.rows() != B.cols() || input.cols() != 1)
                     {
-                        throw std::invalid_argument("The input of state space " + this->GetName() + " must be " + std::to_string(B.cols()) + "x1, not " + SizeText(input) + ".");
+                        throw std::invalid_argument("The input must be " + std::to_string(B.cols()) + "x1, not " + SizeText(input) + ".");
                     }
                     return matrix * input.col(0);
                 }

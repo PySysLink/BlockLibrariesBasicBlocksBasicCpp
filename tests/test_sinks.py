@@ -20,7 +20,7 @@ class StopSimulation(SignalTestCase):
         self.assertEqual(self.simulate(StopWhen=False), [(0, 0)])
 
     def test_error(self):
-        with self.assertRaisesRegex(RuntimeError, "Block stop stopped the simulation at time 2.*: Too high"):
+        with self.assertRaisesRegex(RuntimeError, r"Error in block 'stop' \(BasicBlocks/StopSimulation, id stop\) at time 2.*: The block stopped the simulation: Too high"):
             self.simulate(Action="error", Message="Too high")
 
 

@@ -37,12 +37,12 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                 {
                     return;
                 }
-                const std::string reason = "Block " + this->GetName() + " stopped the simulation at time " + std::to_string(currentTime) + (message.empty() ? "." : ": " + message);
+                const std::string reason = "stopped the simulation" + (message.empty() ? "." : ": " + message);
                 if (action == Action::Error)
                 {
-                    throw std::runtime_error(reason);
+                    throw std::runtime_error("The block " + reason);
                 }
-                this->NotifyEvent(std::make_shared<PySysLinkBase::StopSimulationBlockEvent>(currentTime, reason));
+                this->NotifyEvent(std::make_shared<PySysLinkBase::StopSimulationBlockEvent>(currentTime, "Block " + this->GetDescription() + " " + reason));
             }
     };
 } // namespace BlockLibraries::BasicBlocksBasicCpp

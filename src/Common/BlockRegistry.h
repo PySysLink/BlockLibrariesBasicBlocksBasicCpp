@@ -105,14 +105,7 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                     throw std::invalid_argument(message);
                 }
 
-                try
-                {
-                    return creator->second(configuration, eventsHandler, inputPortNumber, outputPortNumber);
-                }
-                catch (const std::exception& error)
-                {
-                    throw std::runtime_error("Error in block " + GetValue<std::string>(configuration, "Name", blockClass) + " (" + blockClass + "): " + error.what());
-                }
+                return creator->second(configuration, eventsHandler, inputPortNumber, outputPortNumber);
             }
     };
 } // namespace BlockLibraries::BasicBlocksBasicCpp

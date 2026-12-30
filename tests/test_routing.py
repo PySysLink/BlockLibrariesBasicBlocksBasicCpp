@@ -36,7 +36,7 @@ class Routing(SignalTestCase):
             return block("y", "Concatenate", inputs=2, data_type="matrix<int>", **options)
         self.assertEqual(evaluate(concatenate(), [[1, 2]], [[3, 4], [5, 6]]), [[1, 2], [3, 4], [5, 6]])
         self.assertEqual(evaluate(concatenate(Direction="horizontal"), [[1], [2]], [[3, 4], [5, 6]]), [[1, 3, 4], [2, 5, 6]])
-        with self.assertRaisesRegex(RuntimeError, "can not join"):
+        with self.assertRaisesRegex(RuntimeError, "Can not join"):
             evaluate(concatenate(), [[1, 2]], [[3]])
 
     def test_selector(self):
@@ -61,7 +61,7 @@ class Routing(SignalTestCase):
         self.assertEqual(convert(2, "int", "complex_double"), {"real": 2, "imag": 0})
         for part, expected in (("real", 3), ("imaginary", -4), ("magnitude", 5), ("phase", math.atan2(-4, 3))):
             self.assertAlmostEqual(convert(3 - 4j, "complex_double", "double", ComplexPart=part), expected, delta=1e-5)
-        with self.assertRaisesRegex(RuntimeError, "can not convert"):
+        with self.assertRaisesRegex(RuntimeError, "Can not convert"):
             convert(1e12, "double", "int")
         with self.assertRaisesRegex(RuntimeError, "does not support"):
             convert(1.0, "double", "matrix<double>")

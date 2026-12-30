@@ -44,7 +44,7 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                 }
                 if (control < 0 || control >= inputPorts.size() - 1)
                 {
-                    throw std::out_of_range("Switch " + this->GetName() + " can not select input " + std::to_string(static_cast<int>(control)) + ", they go from 0 to " +
+                    throw std::out_of_range("Can not select input " + std::to_string(static_cast<int>(control)) + ", they go from 0 to " +
                                             std::to_string(inputPorts.size() - 2) + ".");
                 }
                 return static_cast<std::size_t>(control);

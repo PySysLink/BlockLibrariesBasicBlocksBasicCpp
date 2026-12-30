@@ -124,7 +124,7 @@ class Sources(SignalTestCase):
             result = simulate([block("u", "FromFile", File="data.csv", ValueColumn=column)], [], ["u"], files={"data.csv": text})["u"]
             self.assertFollows(result, lambda t: min(1 + 2 * t, 3))
         for text in ("", "0,1\n1,a\n"):
-            with self.assertRaisesRegex(ValueError, "Block u .FromFile.*numbers"):
+            with self.assertRaisesRegex(RuntimeError, r"Error compiling block 'u' \(FromFile, id u\): .*numbers"):
                 simulate([block("u", "FromFile", File="data.csv")], [], ["u"], files={"data.csv": text})
 
 
@@ -251,7 +251,7 @@ class WithMemory(SamplesTestCase):
 
     def test_wrong_transfer_function(self):
         for options in ({"Numerator": [1, 0, 0]}, {"Denominator": [0]}, {"Form": "zeros and poles", "Poles": ["1j"]}):
-            with self.subTest(options), self.assertRaisesRegex(ValueError, "Block y .TransferFunction."):
+            with self.subTest(options), self.assertRaisesRegex(RuntimeError, r"Error compiling block 'y' \(TransferFunction, id y\): "):
                 simulate([block("u", "Constant"), block("y", "TransferFunction", **options)], [("u", "y")], ["y"])
 
     def test_derivative(self):

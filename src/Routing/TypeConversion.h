@@ -33,7 +33,7 @@ namespace BlockLibraries::BasicBlocksBasicCpp
                     }
                     if (!(value >= std::numeric_limits<int>::min() && value <= std::numeric_limits<int>::max()))
                     {
-                        throw std::out_of_range("Block " + this->GetName() + " can not convert " + std::to_string(value) + " to int.");
+                        throw std::out_of_range("Can not convert " + std::to_string(value) + " to int.");
                     }
                     return static_cast<int>(value);
                 }
